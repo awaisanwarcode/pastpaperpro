@@ -1,0 +1,212 @@
+/* ==========================================
+   RESET PASSWORD PAGE
+========================================== */
+
+.resetPasswordSection {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px;
+    background: linear-gradient(135deg, #f8fbff 0%, #eef4ff 100%);
+}
+
+.resetPasswordCard {
+    width: 100%;
+    max-width: 520px;
+    background: #fff;
+    border-radius: 24px;
+    padding: 45px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, .08);
+    border: 1px solid #edf2f7;
+}
+
+.resetPasswordIcon {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 25px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-size: 2rem;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, .28);
+}
+
+.resetPasswordCard h1 {
+    text-align: center;
+    font-size: 2.2rem;
+    font-family: "EB Garamond", serif;
+    color: #0f172a;
+    margin-bottom: 12px;
+}
+
+.resetPasswordSubtitle {
+    text-align: center;
+    color: #64748b;
+    line-height: 1.8;
+    font-size: .97rem;
+    margin-bottom: 35px;
+}
+
+/* ==========================================
+   FORM
+========================================== */
+
+.resetPasswordForm {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.resetInputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.resetInputGroup label {
+    font-weight: 600;
+    color: #334155;
+    font-size: .95rem;
+}
+
+.resetInput {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1.5px solid #dbe4ef;
+    border-radius: 14px;
+    padding: 0 18px;
+    transition: .3s;
+}
+
+.resetInput:focus-within {
+    border-color: #2563eb;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .08);
+}
+
+.resetInput svg {
+    font-size: 1.2rem;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.resetInput input {
+    width: 100%;
+    height: 56px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: .96rem;
+    font-family: "Outfit", sans-serif;
+    color: #0f172a;
+}
+
+.resetInput input::placeholder {
+    color: #94a3b8;
+}
+
+/* ==========================================
+   MESSAGE
+========================================== */
+
+.resetMessage {
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: .92rem;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.resetMessage.success {
+    background: #ecfdf5;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.resetMessage.error {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+/* ==========================================
+   BUTTON
+========================================== */
+
+.resetPasswordBtn {
+    margin-top: 8px;
+    height: 56px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: "Outfit", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: .3s;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, .25);
+}
+
+.resetPasswordBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 35px rgba(37, 99, 235, .35);
+}
+
+.resetPasswordBtn:active {
+    transform: scale(.98);
+}
+
+.resetPasswordBtn svg {
+    font-size: 1.1rem;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .resetPasswordSection {
+        padding: 30px 15px;
+    }
+
+    .resetPasswordCard {
+        padding: 30px 22px;
+        border-radius: 20px;
+    }
+
+    .resetPasswordCard h1 {
+        font-size: 1.8rem;
+    }
+
+    .resetPasswordSubtitle {
+        font-size: .92rem;
+    }
+
+    .resetPasswordIcon {
+        width: 68px;
+        height: 68px;
+        font-size: 1.8rem;
+    }
+
+    .resetInput input {
+        height: 52px;
+    }
+
+    .resetPasswordBtn {
+        height: 52px;
+    }
+}

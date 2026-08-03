@@ -1,0 +1,146 @@
+/* ===================================
+   WELCOME SECTION
+=================================== */
+.welcomeSection {
+    background: white;
+    border-radius: 28px;
+    padding: 55px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+    border: 1px solid #edf2f7;
+    box-shadow:
+        0 15px 40px rgba(15, 23, 42, .06);
+    position: relative;
+    overflow: hidden;
+}
+
+.welcomeSection::before {
+    content: "";
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    right: -120px;
+    top: -150px;
+    background:
+        radial-gradient(circle,
+            rgba(37, 99, 235, .12),
+            transparent 70%);
+    pointer-events: none;
+}
+
+.welcomeBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: .9rem;
+    font-weight: 600;
+    margin-bottom: 22px;
+}
+
+.welcomeSection h1 {
+    font-family: "EB Garamond", serif;
+    font-size: 4rem;
+    line-height: 1.1;
+    color: #0f172a;
+    margin-bottom: 20px;
+}
+
+.welcomeSection h1 span {
+    color: #2563eb;
+}
+
+.welcomeSection p {
+    max-width: 650px;
+    font-size: 1.08rem;
+    line-height: 1.9;
+    color: #64748b;
+}
+
+.uploadPaperBtn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 28px;
+    border: none;
+    border-radius: 16px;
+    background: #2563eb;
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s ease;
+    white-space: nowrap;
+    box-shadow:
+        0 14px 35px rgba(37, 99, 235, .25);
+}
+
+.uploadPaperBtn svg {
+    font-size: 1.25rem;
+}
+
+.uploadPaperBtn:hover {
+    background: #1d4ed8;
+    transform: translateY(-3px);
+    box-shadow:
+        0 20px 45px rgba(37, 99, 235, .35);
+}
+
+@media(max-width:1200px) {
+    .welcomeSection {
+        padding: 45px;
+    }
+
+    .welcomeSection h1 {
+        font-size: 3.3rem;
+    }
+}
+
+@media(max-width:992px) {
+    .welcomeSection {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .welcomeSection h1 {
+        font-size: 3rem;
+    }
+
+    .uploadPaperBtn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media(max-width:768px) {
+    .welcomeSection {
+        padding: 32px 25px;
+    }
+
+    .welcomeSection h1 {
+        font-size: 2.5rem;
+    }
+
+    .welcomeSection p {
+        font-size: 1rem;
+    }
+}
+
+@media(max-width:480px) {
+    .welcomeSection {
+        padding: 25px 20px;
+    }
+
+    .welcomeSection h1 {
+        font-size: 2rem;
+    }
+
+    .uploadPaperBtn {
+        padding: 14px;
+    }
+}

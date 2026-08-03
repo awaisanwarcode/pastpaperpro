@@ -1,0 +1,16 @@
+import express from "express";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import Router from "./Router/router.js";
+const app = express();
+app.use(express.json(express.urlencoded({extended : true})));
+app.use(cookieParser());
+const port = 3000;
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}));
+app.use(Router);
+app.listen(port, () => {
+    console.log(`Alhumdulilah App is listening on port ${port}`);
+})

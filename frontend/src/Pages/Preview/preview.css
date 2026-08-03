@@ -1,0 +1,445 @@
+.previewPage {
+    width: 100%;
+    height: 100vh;
+    background: #f8fafc;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Outfit', sans-serif;
+}
+
+/* ==========================================
+   MAIN VIEWER SECTION
+========================================== */
+
+.paperViewerSection {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    padding: 20px;
+    gap: 20px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* ==========================================
+   1. PAPER VIEWER (PRIMARY CONTENT)
+========================================== */
+
+.paperViewer {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.paperViewer::-webkit-scrollbar {
+    display: none;
+}
+
+.paperImage {
+    width: 100%;
+    max-width: 1000px;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+    display: block;
+    object-fit: contain;
+    transition: all 0.3s ease;
+}
+
+.solvedPaper {
+    height: 100%;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(40px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.chatHeader {
+    height: 56px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #f1f5f9;
+    flex-shrink: 0;
+    background: #ffffff;
+}
+
+.chatHeaderTitle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.chatHeaderIcon {
+    font-size: 22px;
+}
+
+.closeButton {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s ease;
+}
+
+.closeButton:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.chatBody {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 20px;
+}
+
+.chatBody::-webkit-scrollbar {
+    display: none;
+}
+
+.aiChatPlaceholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px 10px;
+}
+
+.aiIcon {
+    font-size: 54px;
+    margin-bottom: 16px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+.placeholderText {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.placeholderSubtext {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 24px;
+    line-height: 1.6;
+    max-width: 280px;
+}
+
+.learnMoreBtn {
+    padding: 10px 22px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #ffffff;
+    border: none;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.learnMoreBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+.aiChatInputSection {
+    padding: 14px 16px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    background: #ffffff;
+}
+
+.aiChatInput {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 25px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+
+}
+
+.aiChatInput:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.aiChatInput:disabled {
+    background-color: #f8fafc;
+    cursor: not-allowed;
+    border-color: #e2e8f0;
+}
+
+.aiChatSendBtn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.aiChatSendBtn:hover:not(:disabled) {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+.aiChatSendBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.premiumLock {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #f59e0b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 10px;
+    border: 2px solid white;
+}
+
+.floatingAIButton {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    transition: all 0.3s ease;
+    z-index: 100;
+}
+
+.floatingAIButton:hover {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.45);
+}
+
+.userMsg {
+    margin: 12px;
+    padding: 12px 16px;
+    align-self: flex-end;
+    border-radius: 8px;
+    background: #D9FDD3;
+    color: #0f172a;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 85%;
+    word-wrap: break-word;
+}
+
+.aiMsg {
+    margin: 12px;
+    padding: 12px 16px;
+    align-self: flex-start;
+    border-radius: 8px;
+    background: whitesmoke;
+    color: black;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 85%;
+    word-wrap: break-word;
+}
+
+.loader {
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    border-top-color: #19c298;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.previewStatusPage {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    padding: 20px;
+}
+
+.statusCard {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 40px 32px;
+    text-align: center;
+    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    font-family: 'Outfit', sans-serif;
+}
+
+.loadingSpinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid rgba(37, 99, 235, 0.15);
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.statusIcon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.statusCard h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.statusCard p {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.backBtn {
+    padding: 10px 22px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #ffffff;
+    border: none;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+
+@media (min-width: 1025px) {
+    .previewPage.chatActive .paperViewer {
+        width: 70%;
+    }
+
+    .previewPage.chatActive .solvedPaper {
+        width: 30%;
+    }
+}
+
+@media (max-width: 1024px) and (min-width: 769px) {
+    .previewPage.chatActive .paperViewer {
+        width: 60%;
+    }
+
+    .previewPage.chatActive .solvedPaper {
+        width: 40%;
+    }
+}
+
+@media (max-width: 768px) {
+    .paperViewerSection {
+        padding: 12px;
+    }
+
+    .previewPage.chatActive .paperViewer {
+        display: none;
+    }
+
+    .previewPage.chatActive .solvedPaper {
+        width: 100%;
+        height: 100%;
+    }
+
+    .floatingAIButton {
+        right: 20px;
+        bottom: 20px;
+    }
+}

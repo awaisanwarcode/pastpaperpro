@@ -1,0 +1,208 @@
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@700;800&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+.contributionsPage {
+    width: 100%;
+    font-family: "Outfit", sans-serif;
+}
+
+.contributionsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    gap: 24px;
+}
+
+.paperCard {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 24px;
+    transition: .3s;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.paperCard:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(15, 23, 42, .08);
+    border-color: #2563eb33;
+}
+
+.paperTitle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.paperTitle svg {
+    font-size: 1.6rem;
+    color: #2563eb;
+}
+
+.paperTitle h3 {
+    font-family: "EB Garamond", serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.paperDetails {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.paperDetails div {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid #edf2f7;
+}
+
+.paperDetails span {
+    display: block;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.paperDetails p {
+    font-size: .97rem;
+    color: #0f172a;
+    font-weight: 500;
+    word-break: break-word;
+}
+
+.paperActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.paperActions button {
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 1.15rem;
+    transition: .25s;
+}
+
+.paperActions button:hover {
+    background: #2563eb;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.deleteBtn {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+}
+
+.deleteBtn:disabled {
+    opacity: .4;
+    color: black;
+    cursor: not-allowed !important;
+}
+
+.deleteBtn:hover {
+    background: #dc2626 !important;
+    color: #fff !important;
+}
+
+/* ===========================
+   Empty Contributions
+=========================== */
+
+.emptyContributions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.emptyIcon {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #eef4ff;
+    color: #2563eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    margin-bottom: 20px;
+}
+
+.emptyContributions h2 {
+    font-size: 28px;
+    color: #1e293b;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.emptyContributions p {
+    max-width: 450px;
+    color: #64748b;
+    line-height: 1.7;
+    font-size: 16px;
+    margin-bottom: 28px;
+}
+
+.emptyContributions button {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+    font-family: 'Outfit';
+    font-weight: 600;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.emptyContributions button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.emptyContributions button:active {
+    transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+
+    .contributionsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .paperDetails {
+        grid-template-columns: 1fr;
+    }
+
+    .paperCard {
+        padding: 20px;
+    }
+
+    .paperTitle h3 {
+        font-size: 1.5rem;
+    }
+
+    .paperActions {
+        justify-content: center;
+    }
+}

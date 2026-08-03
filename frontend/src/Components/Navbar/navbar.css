@@ -1,0 +1,166 @@
+.navbar {
+    height: 80px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, .9);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
+    z-index: 1000;
+}
+
+.logo a {
+    text-decoration: none;
+    color: #0f172a;
+    font-size: 1.7rem;
+    font-weight: 800;
+    font-family: "EB Garamond", serif;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    list-style: none;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #334155;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: .25s;
+    font-family: "Outfit", sans-serif;
+}
+
+.nav-links a:hover {
+    color: #2563eb;
+}
+
+.login-nav-btn,
+.register-nav-btn,
+.logout-nav-btn,
+.accountChange-nav-btn {
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s;
+    font-family: "Outfit", sans-serif;
+}
+
+.login-nav-btn {
+    background: transparent;
+    color: #2563eb;
+    border: 2px solid #2563eb;
+}
+
+.login-nav-btn:hover {
+    background: #2563eb;
+    color: white;
+}
+
+.register-nav-btn,
+.accountChange-nav-btn {
+    border: 2px solid #2563eb;
+    background: #2563eb;
+    color: white;
+}
+
+.register-nav-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.logout-nav-btn {
+    border: 2px solid #eb3225;
+    background: #eb4325;
+    color: white;
+    margin-left: 10px;
+    border-radius: 40px;
+}
+
+.logout-nav-btn:hover {
+    background-color: white;
+    color: #eb3225;
+    box-shadow: none;
+}
+
+.accountChange-nav-btn {
+    border-radius: 40px;
+}
+
+.accountChange-nav-btn:hover {
+    background-color: white;
+    color: #2563eb;
+    box-shadow: none;
+}
+
+.hamburger {
+    display: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #0f172a;
+}
+
+@media (min-width: 769px) and (max-width: 900px) {
+
+    .navbar {
+        padding: 0 4%;
+    }
+
+    .logo a {
+        font-size: 1.45rem;
+    }
+
+    .nav-links {
+        gap: 1rem;
+    }
+
+    .nav-links a {
+        font-size: 0.9rem;
+    }
+
+    .login-nav-btn,
+    .register-nav-btn,
+    .logout-nav-btn,
+    .accountChange-nav-btn {
+        padding: 8px 16px;
+        font-size: 0.82rem;
+    }
+
+    .logout-nav-btn {
+        margin-left: 6px;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .hamburger {
+        display: block;
+    }
+
+    .nav-links {
+        position: absolute;
+        top: 80px;
+        left: 0;
+        width: 100%;
+        background: white;
+        flex-direction: column;
+        padding: 2rem 0;
+        gap: 1.5rem;
+        transform: translateY(-150%);
+        transition: .3s;
+    }
+
+    .nav-links.active {
+        transform: translateY(0);
+    }
+}

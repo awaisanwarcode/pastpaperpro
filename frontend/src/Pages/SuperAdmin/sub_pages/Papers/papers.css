@@ -1,0 +1,318 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap");
+
+.SA_PapersPg {
+    width: 100%;
+}
+
+/* ===========================
+   Filters
+=========================== */
+
+.SA_PaperFilters {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.SA_PaperFilters input {
+    width: 300px;
+    height: 45px;
+    padding: 0 15px;
+    border: 1px solid #dbe3ec;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+    transition: .25s;
+}
+
+.SA_PaperFilters input:focus {
+    border-color: #2563eb;
+}
+
+.SA_PaperFilters select {
+    min-width: 160px;
+    height: 45px;
+    padding: 0 15px;
+    border: 1px solid #dbe3ec;
+    border-radius: 10px;
+    outline: none;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    transition: .25s;
+}
+
+.SA_PaperFilters select:hover,
+.SA_PaperFilters select:focus {
+    border-color: #2563eb;
+}
+
+/* ===========================
+   Table
+=========================== */
+
+.SA_PaperTableContainer {
+    width: 100%;
+    overflow-x: auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .08);
+}
+
+.SA_PaperTableContainer::-webkit-scrollbar {
+    height: 8px;
+}
+
+.SA_PaperTableContainer::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 20px;
+}
+
+.SA_PaperTableContainer table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.SA_PaperTableContainer::-webkit-scrollbar {
+    display: none;
+}
+
+.SA_PaperTableContainer thead {
+    background: #f8fafc;
+}
+
+.SA_PaperTableContainer th {
+    padding: 18px;
+    text-align: left;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.SA_PaperTableContainer td {
+    padding: 18px;
+    color: #475569;
+    font-size: 14px;
+    border-bottom: 1px solid #edf2f7;
+    vertical-align: middle;
+}
+
+.SA_PaperTableContainer tbody tr {
+    transition: .2s;
+}
+
+.SA_PaperTableContainer tbody tr:hover {
+    background: #f8fbff;
+}
+
+/* ===========================
+   Status Badge
+=========================== */
+
+.paperStatus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.paperStatus.published {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.paperStatus.pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.paperStatus.rejected {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* ===========================
+   Action Buttons
+=========================== */
+
+.SA_PaperActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.SA_PaperActions button {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: .25s;
+    font-size: 15px;
+}
+
+/* Preview */
+
+.SA_PaperActions button:nth-child(1) {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.SA_PaperActions button:nth-child(1):hover {
+    background: #0284c7;
+    color: #fff;
+}
+
+/* Edit */
+
+.SA_PaperActions button:nth-child(2) {
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.SA_PaperActions button:nth-child(2):hover {
+    background: #4f46e5;
+    color: #fff;
+}
+
+/* Publish */
+
+.publishBtn {
+    background: #dcfce7 !important;
+    color: #16a34a !important;
+}
+
+.publishBtn:hover {
+    background: #16a34a !important;
+    color: #fff !important;
+}
+
+/* Reject */
+
+.rejectBtn {
+    background: #fef3c7 !important;
+    color: #ca8a04 !important;
+}
+
+.rejectBtn:hover {
+    background: #ca8a04 !important;
+    color: #fff !important;
+}
+
+/* Delete */
+
+.deleteBtn {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+}
+
+.deleteBtn:hover {
+    background: #dc2626 !important;
+    color: #fff !important;
+}
+
+/* ===========================
+   Large Tablets
+=========================== */
+
+@media (max-width:992px) {
+
+    .SA_PaperFilters {
+        justify-content: center;
+    }
+
+    .SA_PaperFilters input {
+        width: 100%;
+        max-width: 450px;
+    }
+
+    .SA_PaperFilters select {
+        min-width: 180px;
+    }
+
+}
+
+/* ===========================
+   Tablets
+=========================== */
+
+@media (max-width:768px) {
+
+    .SA_PaperFilters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .SA_PaperFilters input,
+    .SA_PaperFilters select {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .SA_PaperTableContainer {
+        border-radius: 10px;
+    }
+
+    .SA_PaperTableContainer th,
+    .SA_PaperTableContainer td {
+        padding: 15px;
+        font-size: 13px;
+    }
+
+    .SA_PaperActions button {
+        width: 35px;
+        height: 35px;
+        font-size: 14px;
+    }
+
+}
+
+/* ===========================
+   Mobile
+=========================== */
+
+@media (max-width:480px) {
+
+    .SA_PaperFilters {
+        gap: 12px;
+    }
+
+    .SA_PaperFilters input,
+    .SA_PaperFilters select {
+        height: 42px;
+        font-size: 13px;
+    }
+
+    .SA_PaperTableContainer {
+        border-radius: 8px;
+    }
+
+    .SA_PaperTableContainer th,
+    .SA_PaperTableContainer td {
+        padding: 12px;
+        font-size: 12px;
+    }
+
+    .paperStatus {
+        font-size: 12px;
+        padding: 5px 12px;
+    }
+
+    .SA_PaperActions button {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+}

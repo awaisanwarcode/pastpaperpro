@@ -1,0 +1,127 @@
+.saAccessContainer{
+    width:100%;
+    min-height:calc(100vh - 80px);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:20px;
+
+    background:#f5f7fb;
+}
+
+.saAccessCard{
+    width:100%;
+    max-width:470px;
+
+    background:#ffffff;
+
+    border-radius:16px;
+
+    padding:40px 30px;
+
+    text-align:center;
+
+    box-shadow:0 15px 40px rgba(0,0,0,.08);
+}
+
+.saAccessIcon{
+    width:80px;
+    height:80px;
+
+    margin:auto auto 20px;
+
+    border-radius:50%;
+
+    background:#fee2e2;
+
+    color:#dc2626;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:38px;
+}
+
+.saAccessCard h2{
+    margin-bottom:12px;
+
+    font-size:28px;
+
+    color:#1e293b;
+}
+
+.saAccessCard p{
+    font-size:16px;
+
+    line-height:1.7;
+
+    color:#64748b;
+
+    margin-bottom:30px;
+}
+
+.saAccessBtn{
+    border:none;
+
+    background:#2563eb;
+
+    color:white;
+
+    padding:12px 28px;
+
+    border-radius:10px;
+
+    font-size:15px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.25s;
+}
+
+.saAccessBtn:hover{
+    background:#1d4ed8;
+}
+
+/* Loader */
+
+.saLoader{
+    text-align:center;
+}
+
+.loaderCircle{
+    width:55px;
+    height:55px;
+
+    margin:auto auto 20px;
+
+    border:5px solid #dbeafe;
+
+    border-top:5px solid #2563eb;
+
+    border-radius:50%;
+
+    animation:spin .8s linear infinite;
+}
+
+.saLoader h3{
+    color:#1e293b;
+
+    margin-bottom:8px;
+}
+
+.saLoader p{
+    color:#64748b;
+}
+
+@keyframes spin{
+
+    to{
+        transform:rotate(360deg);
+    }
+
+}

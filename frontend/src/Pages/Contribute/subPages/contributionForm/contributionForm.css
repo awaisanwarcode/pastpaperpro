@@ -1,0 +1,259 @@
+/* ===================================================
+   CONTRIBUTION CARD
+=================================================== */
+
+.contributionCard {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #e8eef8;
+    border-radius: 24px;
+    padding: 2.5rem;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.06);
+}
+
+.contributionHeading {
+    margin-bottom: 2.5rem;
+}
+
+.headingBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    background: #edf4ff;
+    color: #2563eb;
+    border-radius: 999px;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.contributionHeading h1 {
+    font-family: "EB Garamond", serif;
+    font-size: 3rem;
+    color: #0f172a;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+}
+
+.contributionHeading h1 span {
+    color: #2563eb;
+}
+
+.contributionHeading p {
+    color: #64748b;
+    line-height: 1.8;
+    max-width: 620px;
+}
+
+/* ===================================================
+   FORM
+=================================================== */
+
+.contributionForm {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+}
+
+.formGroup label {
+    margin-bottom: .65rem;
+    font-weight: 600;
+    color: #334155;
+    font-size: .95rem;
+}
+
+.formGroup input,
+.formGroup select,
+.formGroup textarea {
+    width: 100%;
+    padding: 15px 16px;
+    border: 1px solid #dbe4ef;
+    border-radius: 12px;
+    background: #fff;
+    font-size: .96rem;
+    font-family: inherit;
+    color: #0f172a;
+    outline: none;
+    transition: .3s ease;
+}
+
+.formGroup input::placeholder,
+.formGroup textarea::placeholder {
+    color: #94a3b8;
+}
+
+.formGroup input:focus,
+.formGroup select:focus,
+.formGroup textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+}
+
+.formGroup textarea {
+    resize: vertical;
+    min-height: 150px;
+}
+
+/* ===================================================
+   FULL WIDTH
+=================================================== */
+
+.fullWidth {
+    grid-column: 1 / -1;
+}
+
+/* ===================================================
+   FILE UPLOAD
+=================================================== */
+
+.uploadBox {
+    border: 2px dashed #cbd5e1;
+    border-radius: 18px;
+    padding: 3rem 2rem;
+    text-align: center;
+    background: #fafcff;
+    cursor: pointer;
+    transition: .3s ease;
+}
+
+.uploadBox:hover {
+    border-color: #2563eb;
+    background: #f4f8ff;
+}
+
+.uploadIcon {
+    font-size: 3rem;
+    color: #2563eb;
+    margin-bottom: 1rem;
+}
+
+.uploadBox h3 {
+    color: #0f172a;
+    font-size: 1.2rem;
+    margin-bottom: .6rem;
+}
+
+.uploadBox p {
+    color: #64748b;
+    margin-bottom: .6rem;
+}
+
+.uploadBox span {
+    color: #94a3b8;
+    font-size: .9rem;
+}
+
+
+
+/* ===================================================
+   SUBMIT BUTTON
+=================================================== */
+
+.submitContributionBtn {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .7rem;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s ease;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, .25);
+}
+
+.submitContributionBtn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px rgba(37, 99, 235, .32);
+}
+
+/* ==========================================
+   AGREEMENT
+========================================== */
+
+.agreementBox {
+    grid-column: 1 / -1;
+    margin-top: .5rem;
+}
+
+.agreementLabel {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+
+    padding: 1rem 1.2rem;
+
+    background: #f8fbff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    transition: .3s ease;
+}
+
+.agreementLabel:hover {
+    border-color: #2563eb;
+    background: #f4f8ff;
+}
+
+.agreementLabel input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: #2563eb;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.agreementLabel span {
+    color: #475569;
+    font-size: .95rem;
+    line-height: 1.7;
+}
+
+/* ===================================================
+   RESPONSIVE
+=================================================== */
+
+@media (max-width: 1100px) {
+
+    .contributionForm {
+        grid-template-columns: 1fr;
+    }
+
+    .fullWidth,
+    .submitContributionBtn {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .contributionCard {
+        padding: 1.8rem;
+    }
+
+    .contributionHeading h1 {
+        font-size: 2.3rem;
+    }
+
+    .uploadBox {
+        padding: 2rem 1rem;
+    }
+
+    .submitContributionBtn {
+        width: 100%;
+    }
+}

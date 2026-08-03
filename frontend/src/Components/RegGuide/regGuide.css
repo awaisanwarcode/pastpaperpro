@@ -1,0 +1,168 @@
+.regGuidePage {
+    min-height: 100vh;
+    background: #f8fafc;
+    padding: 60px 8%;
+    font-family: "Outfit", sans-serif;
+}
+
+.regGuideContainer {
+    max-width: 1200px;
+    margin: auto;
+}
+
+.regGuideHeader {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.regGuideHeader h1 {
+    font-size: 3rem;
+    color: #0f172a;
+    font-family: "EB Garamond", serif;
+    margin-bottom: 15px;
+}
+
+.regGuideHeader p {
+    color: #64748b;
+    font-size: 1.05rem;
+    max-width: 720px;
+    margin: auto;
+    line-height: 1.8;
+}
+
+.regGuideGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+
+.roleBox,
+.accountTypeBox {
+    background: #fff;
+    border-radius: 18px;
+    padding: 30px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
+    transition: .3s;
+}
+
+.workfolwBox {
+    margin-top: 40px;
+    width: 100%;
+}
+
+.roleBox:hover,
+.accountTypeBox:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(37, 99, 235, .12);
+}
+
+.regGuideIcon {
+    font-size: 2.6rem;
+    color: #2563eb;
+    margin-bottom: 18px;
+}
+
+.roleBox h2,
+.accountTypeBox h2 {
+    color: #0f172a;
+    margin-bottom: 12px;
+    font-size: 1.5rem;
+}
+
+.roleBox>p,
+.accountTypeBox>p {
+    color: #64748b;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.roleBox ul,
+.accountTypeBox ul {
+    padding-left: 20px;
+}
+
+.roleBox li,
+.accountTypeBox li {
+    color: #475569;
+    margin-bottom: 12px;
+    line-height: 1.7;
+}
+
+.roleBottom {
+    margin-top: 50px;
+    display: flex;
+    justify-content: center;
+}
+
+.backBtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 30px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s;
+    font-family: "Outfit";
+}
+
+.backBtn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+@media (max-width:992px) {
+
+    .regGuideGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .regGuideHeader h1 {
+        font-size: 2.5rem;
+    }
+
+}
+
+@media (max-width:768px) {
+
+    .regGuidePage {
+        padding: 40px 5%;
+    }
+
+    .regGuideHeader h1 {
+        font-size: 2rem;
+    }
+
+    .regGuideHeader p {
+        font-size: .95rem;
+    }
+
+    .roleBox,
+    .accountTypeBox {
+        padding: 24px;
+    }
+
+}
+
+@media (max-width:480px) {
+
+    .regGuideHeader h1 {
+        font-size: 1.7rem;
+    }
+
+    .roleBox,
+    .accountTypeBox {
+        padding: 20px;
+    }
+
+    .backBtn {
+        width: 100%;
+        justify-content: center;
+    }
+
+}

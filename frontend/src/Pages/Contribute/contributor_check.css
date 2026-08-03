@@ -1,0 +1,240 @@
+/* ===================================
+   GOOGLE FONT
+=================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* ============================
+   VERIFY YOUR IDENTITY PAGE
+============================== */
+
+.verifyContributorSection {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    background: #f8fafc;
+}
+
+.verifyCard {
+    width: 100%;
+    max-width: 470px;
+    background: white;
+    padding: 45px;
+    border-radius: 24px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, .08);
+    border: 1px solid #e5e7eb;
+    text-align: center;
+}
+
+.verifyIcon {
+    width: 90px;
+    height: 90px;
+    margin: auto;
+    border-radius: 50%;
+    background: #edf4ff;
+    color: #2563eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.4rem;
+    margin-bottom: 25px;
+}
+
+.verifyCard h1 {
+    font-family: "EB Garamond", serif;
+    font-size: 2.6rem;
+    color: #0f172a;
+    margin-bottom: 10px;
+}
+
+.verifySubtitle {
+    color: #64748b;
+    line-height: 1.8;
+    font-size: 1rem;
+    margin-bottom: 35px;
+}
+
+.verifyDiv {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.verifyMessage {
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: .95rem;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.verifyMessage.success {
+    background: #ecfdf5;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.verifyMessage.error {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.verifyBtn {
+    margin-top: 10px;
+    height: 56px;
+    border: none;
+    border-radius: 14px;
+    background: #2563eb;
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: .3s;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, .25);
+}
+
+.verifyBtn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+@media(max-width:600px) {
+    .verifyContributorSection {
+        padding: 20px;
+    }
+
+    .verifyCard {
+        padding: 30px 24px;
+    }
+
+    .verifyCard h1 {
+        font-size: 2rem;
+    }
+}
+
+/* ============================
+   Contribute Dashboard Layout
+============================== */
+
+.dashboardPage {
+    min-height: 100vh;
+    display: flex;
+    background: #f8fafc;
+    font-family: "Outfit", sans-serif;
+}
+
+/* ===================================
+   SIDEBAR
+=================================== */
+
+.dashboardSidebar {
+    width: 90px;
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 40px 0;
+    position: sticky;
+    top: 80px;
+    height: calc(100vh - 80px);
+    box-shadow: 6px 0 20px rgba(15, 23, 42, .04);
+}
+
+.sidebarIcon {
+    width: 56px;
+    height: 56px;
+    border: none;
+    outline: none;
+    border-radius: 18px;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.45rem;
+    color: #64748b;
+    cursor: pointer;
+    transition: .3s ease;
+}
+
+.sidebarIcon:hover {
+    background: #eff6ff;
+    color: #2563eb;
+    transform: translateY(-2px);
+}
+
+.sidebarIcon.active {
+    background: #2563eb;
+    color: white;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, .28);
+}
+
+/* ===================================
+   MAIN CONTENT
+=================================== */
+
+.dashboardContent {
+    flex: 1;
+    padding: 45px 60px;
+    overflow: scroll;
+}
+
+.dashboardContent::-webkit-scrollbar {
+    display: none;
+}
+
+
+@media(max-width:1200px) {
+    .dashboardContent {
+        padding: 35px;
+    }
+}
+
+@media(max-width:992px) {
+    .dashboardSidebar {
+        width: 80px;
+    }
+
+    .dashboardContent {
+
+        padding: 25px;
+    }
+}
+
+@media(max-width:768px) {
+    .dashboardPage {
+        flex-direction: column;
+    }
+
+    .dashboardSidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        flex-direction: row;
+        justify-content: center;
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 16px;
+        gap: 18px;
+    }
+
+    .dashboardContent {
+        padding: 18px;
+    }
+}
+
+@media(max-width:480px) {
+    .sidebarIcon {
+        width: 48px;
+        height: 48px;
+        font-size: 1.2rem;
+    }
+}
