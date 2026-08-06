@@ -109,7 +109,7 @@
     color: #0f172a;
 }
 
-@media (min-width: 769px) and (max-width: 900px) {
+@media (min-width: 769px) and (max-width: 1000px) {
 
     .navbar {
         padding: 0 4%;

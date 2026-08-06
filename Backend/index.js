@@ -3,11 +3,11 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import Router from "./Router/router.js";
 const app = express();
-app.use(express.json(express.urlencoded({extended : true})));
+app.use(express.json(express.urlencoded({ extended: true })));
 app.use(cookieParser());
 const port = 3000;
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: `${process.env.FRONTEND_URL}`,
     credentials: true
 }));
 app.use(Router);

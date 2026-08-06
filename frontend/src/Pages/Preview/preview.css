@@ -7,10 +7,6 @@
     font-family: 'Outfit', sans-serif;
 }
 
-/* ==========================================
-   MAIN VIEWER SECTION
-========================================== */
-
 .paperViewerSection {
     width: 100%;
     height: 100vh;
@@ -20,10 +16,6 @@
     box-sizing: border-box;
     overflow: hidden;
 }
-
-/* ==========================================
-   1. PAPER VIEWER (PRIMARY CONTENT)
-========================================== */
 
 .paperViewer {
     width: 100%;
@@ -54,7 +46,7 @@
 }
 
 .solvedPaper {
-    height: 100%;
+    height: 85%;
     background: #ffffff;
     border-radius: 16px;
     border: 1px solid #e2e8f0;

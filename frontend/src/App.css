@@ -86,10 +86,22 @@
     object-fit: contain;
 }
 
+.copyRightPara {
+    width: 100%;
+    text-align: center;
+    color: grey;
+    font-size: 0.8rem;
+    font-family: "Outfit", sans-serif;
+    padding: 4px;
+    background: transparent;
+    position: fixed;
+    bottom: 0;
+}
+
 @media (max-width: 1100px) {
 
     .home {
-        padding: 80px 5% 0;
+        padding: 35px 5% 0;
         gap: 3rem;
     }
 
@@ -99,7 +111,7 @@
 
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
 
     .home {
         flex-direction: column-reverse;
@@ -113,7 +125,13 @@
                 rgba(219, 234, 254, 0.25) 60%,
                 rgba(147, 197, 253, 0.5) 100%),
             #f8fafc;
-        height: 100vh;
+        min-height: 100vh;
+        height: auto;
+    }
+
+    .copyRightPara {
+        position: static;
+        margin-top: 20px;
     }
 
     .home-content {

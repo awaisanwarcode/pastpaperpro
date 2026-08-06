@@ -1,12 +1,13 @@
 import { FaEye, FaShieldAlt, FaTrash } from "react-icons/fa"
 import "./accounts.css"
 import { useEffect, useState } from "react"
-import { changeUserStatus, getAllAccounts, getFilteredData } from "../../../../ApiCalls/api_call";
+import { changeUserStatus, delTheAccount, getAllAccounts, getFilteredAccountsData } from "../../../../ApiCalls/api_call";
 
 export const Accounts = () => {
     let [accounts, setAccounts] = useState(null);
+    let [loading, setLoading] = useState(false);
     useEffect(() => {
-        getAllAccounts(setAccounts);
+        getAllAccounts(setAccounts, setLoading);
     }, []);
 
     let [filters, setFilters] = useState({
@@ -16,7 +17,7 @@ export const Accounts = () => {
     });
 
     const applyFilters = () => {
-        getFilteredData(filters, setFilters, setAccounts);
+        getFilteredAccountsData(filters, setFilters, setAccounts, setLoading);
     }
 
     return (
@@ -38,7 +39,7 @@ export const Accounts = () => {
                     <option value="pending">Pending</option>
                     <option value="un-verified">Un-Verified</option>
                 </select>
-                <button onClick={() => applyFilters()}>
+                <button className="filterApplyBtn" onClick={() => applyFilters()}>
                     Apply
                 </button>
             </div>
@@ -71,19 +72,20 @@ export const Accounts = () => {
                                             </select>
                                         </td>
                                         <td>
-                                            <select defaultValue={v.accountVerified} onChange={() => { changeUserStatus(v._id, setAccounts, e.target.value) }}>
+                                            <select defaultValue={v.accountVerified} onChange={(e) => { changeUserStatus(v._id, setAccounts, e.target.value, setLoading) }}>
                                                 <option value="verified">Verified</option>
                                                 <option value="pending">Pending</option>
                                                 <option value="un-verified">Un-Verified</option>
                                             </select>
                                         </td>
+                                        {console.log(Date.now())}
                                         <td>
                                             {
                                                 (true)
                                                     ?
-                                                    <p>20/10/2027</p>
+                                                    <p>{(v.planExpiry) ? v.planExpiry.split("T")[0] : "null"}</p>
                                                     :
-                                                    <></>
+                                                    <>NAN</>
                                             }
                                         </td>
                                         <td>
@@ -92,12 +94,12 @@ export const Accounts = () => {
                                                     (v.accountType === "premium")
                                                         ?
                                                         <>
-                                                            <button onClick={() => window.open(v.paymentProofUrl)}><FaEye /></button>
-                                                            <button><FaTrash /></button>
+                                                            <button onClick={() => window.open(v.paymentProofUrl)} disabled={loading}><FaEye /></button>
+                                                            <button onClick={() => delTheAccount(v._id, setAccounts, setLoading)} disabled={loading}><FaTrash /></button>
                                                         </>
                                                         :
                                                         <>
-                                                            <button><FaTrash /></button>
+                                                            <button onClick={() => delTheAccount(v._id, setAccounts, setLoading)} disabled={loading}><FaTrash /></button>
                                                         </>
                                                 }
                                             </div>
@@ -105,7 +107,9 @@ export const Accounts = () => {
                                     </tr>
                                 ))
                                 :
-                                <></>
+                                <tr>
+                                    <td>{(loading) ? "Loading ..." : "Accounts not exist."}</td>
+                                </tr>
                         }
                     </tbody>
                 </table>

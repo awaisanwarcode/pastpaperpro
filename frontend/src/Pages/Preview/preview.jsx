@@ -20,7 +20,7 @@ export const PreviewPaper = () => {
 
     useEffect(() => {
         if (id) {
-            getPaper(id, setPaperImg, setLoading, setError, navigate);
+            getPaper(id, setPaperImg, setLoading, navigate);
         }
     }, [id]);
 

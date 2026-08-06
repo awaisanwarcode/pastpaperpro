@@ -9,10 +9,6 @@
     background: radial-gradient(circle at center, rgba(255, 255, 255, 0) 0%, rgba(219, 234, 254, 0.25) 60%, rgba(147, 197, 253, 0.5) 100%), #f8fafc;
 }
 
-/* ===========================
-   Card
-=========================== */
-
 .accountTypeCard {
     width: 100%;
     max-width: 700px;
@@ -37,10 +33,6 @@
     margin-bottom: 30px;
 }
 
-/* ===========================
-   Form
-=========================== */
-
 .accountTypeGroup {
     margin-bottom: 22px;
 }
@@ -52,10 +44,6 @@
     font-weight: 600;
     color: #334155;
 }
-
-/* ===========================
-   Current Box
-=========================== */
 
 .currentTypeBox {
     display: flex;
@@ -78,10 +66,6 @@
     color: #1e293b;
 }
 
-/* ===========================
-   Inputs
-=========================== */
-
 .accountTypeGroup input,
 .accountTypeGroup select {
     width: 100%;
@@ -103,10 +87,6 @@
     border-color: #2563eb;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
 }
-
-/* ===========================
-   Info
-=========================== */
 
 .accountTypeInfo {
     margin-top: 10px;
@@ -134,10 +114,6 @@
     font-size: 14px;
 }
 
-/* ===========================
-   Button
-=========================== */
-
 .accountTypeButton {
     width: 100%;
     display: flex;
@@ -164,13 +140,14 @@
     transform: translateY(0);
 }
 
+.accountTypeButton:disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .accountTypeButton svg {
     font-size: 18px;
 }
-
-/* ===========================
-   Responsive
-=========================== */
 
 @media(max-width:768px) {
     .accountTypePage {

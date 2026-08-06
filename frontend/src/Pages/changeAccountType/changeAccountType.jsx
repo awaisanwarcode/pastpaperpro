@@ -20,6 +20,7 @@ export const ChangeAccountType = () => {
         text: null,
         type: null
     });
+    let [textCopied, setTextCopied] = useState(false);
     let [accountData, setAccountData] = useState(null);
 
     useEffect(() => {
@@ -124,26 +125,29 @@ export const ChangeAccountType = () => {
                                                 :
                                                 <>
                                                     <span id="addImgCircle">+</span>
-                                                    <p>Click to upload payment screenshot</p>
+                                                    <p className="premiumFee">
+                                                        Premium Plan Fee: <strong>Rs. 300 per year</strong>
+                                                    </p>
+                                                    <p className="uploadHint">
+                                                        Upload your payment screenshot to continue
+                                                    </p>
                                                 </>
                                         }
                                     </label>
-                                    <input id="imgInp" onChange={(e) => { setShowImg(e.target.files[0]) }} type="file" readOnly={(OTPSent) ? true : false}></input>
+                                    <input id="imgInp" onChange={(e) => { setShowImg(e.target.files[0]) }} type="file"></input>
                                 </div>
                                 <label>Account No.</label>
                                 <div className="paymentDetailsCont">
                                     <span>
-                                        <h3>EasyPaisa <p onClick={async (e) => { await navigator.clipboard.writeText("03173441884"); e.target.innerHTML = "" }}><FiCopy /></p></h3>
-                                        <p><b>Account No : </b> 03173441884</p>
-                                    </span>
-                                    <span><h3>UPaisa <p onClick={async (e) => { await navigator.clipboard.writeText("03173441884"); e.target.innerHTML = "" }}><FiCopy /></p></h3>
-                                        <p><b>Account No : </b> 03173441884</p>
-                                    </span>
-                                    <span><h3>JazzPaisa <p onClick={async (e) => { await navigator.clipboard.writeText("03173441884"); e.target.innerHTML = "" }}><FiCopy /></p></h3>
-                                        <p><b>Account No : </b> 03173441884</p>
-                                    </span>
-                                    <span><h3>Bank Account <p onClick={async (e) => { await navigator.clipboard.writeText("03173441884001102"); e.target.innerHTML = "" }}><FiCopy /></p></h3>
-                                        <p>03173441884001102</p>
+                                        <h3>EasyPaisa <p onClick={async (e) => { await navigator.clipboard.writeText("03180551260"); setTextCopied(true); }} className="copyBtn"><FiCopy /></p></h3>
+                                        <p className="accountNo"><b>Account No : </b> 03180551260</p>
+                                        {
+                                            (textCopied)
+                                                ?
+                                                <p className="copiedPara">Copied!</p>
+                                                :
+                                                <></>
+                                        }
                                     </span>
                                 </div>
                             </div>

@@ -1,12 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap");
-
 .SA_PapersPg {
     width: 100%;
 }
-
-/* ===========================
-   Filters
-=========================== */
 
 .SA_PaperFilters {
     display: flex;
@@ -49,9 +43,19 @@
     border-color: #2563eb;
 }
 
-/* ===========================
-   Table
-=========================== */
+.filterApplyBtn {
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s;
+    font-family: "Outfit", sans-serif;
+    border: 2px solid #2563eb;
+    background: #2563eb;
+    color: white;
+    margin-bottom: 5px;
+}
 
 .SA_PaperTableContainer {
     width: 100%;
@@ -109,10 +113,6 @@
     background: #f8fbff;
 }
 
-/* ===========================
-   Status Badge
-=========================== */
-
 .paperStatus {
     display: inline-flex;
     align-items: center;
@@ -138,10 +138,6 @@
     color: #dc2626;
 }
 
-/* ===========================
-   Action Buttons
-=========================== */
-
 .SA_PaperActions {
     display: flex;
     align-items: center;
@@ -161,8 +157,6 @@
     font-size: 15px;
 }
 
-/* Preview */
-
 .SA_PaperActions button:nth-child(1) {
     background: #e0f2fe;
     color: #0284c7;
@@ -172,8 +166,6 @@
     background: #0284c7;
     color: #fff;
 }
-
-/* Edit */
 
 .SA_PaperActions button:nth-child(2) {
     background: #eef2ff;
@@ -185,8 +177,6 @@
     color: #fff;
 }
 
-/* Publish */
-
 .publishBtn {
     background: #dcfce7 !important;
     color: #16a34a !important;
@@ -196,8 +186,6 @@
     background: #16a34a !important;
     color: #fff !important;
 }
-
-/* Reject */
 
 .rejectBtn {
     background: #fef3c7 !important;
@@ -209,8 +197,6 @@
     color: #fff !important;
 }
 
-/* Delete */
-
 .deleteBtn {
     background: #fee2e2 !important;
     color: #dc2626 !important;
@@ -221,9 +207,10 @@
     color: #fff !important;
 }
 
-/* ===========================
-   Large Tablets
-=========================== */
+.SA_PaperActions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
 
 @media (max-width:992px) {
 
@@ -241,10 +228,6 @@
     }
 
 }
-
-/* ===========================
-   Tablets
-=========================== */
 
 @media (max-width:768px) {
 
@@ -276,10 +259,6 @@
     }
 
 }
-
-/* ===========================
-   Mobile
-=========================== */
 
 @media (max-width:480px) {
 

@@ -79,7 +79,7 @@ Router.post("/SADashboard/filtered/papers", UserMw, controller.getFilteredPapers
 Router.post("/publish/paper", UserMw, controller.publishThePaper);
 Router.post("/reject/paper", UserMw, controller.rejectThePaper);
 Router.post("/del/paper", UserMw, controller.delThePaper);
-// Router.post("/change/accountType", UserMw, controller.changeUserAccountType);
+Router.post("/del/account", UserMw, controller.delTheAccount);
 Router.post("/change/status", UserMw, controller.changeUserStatus);
 
 

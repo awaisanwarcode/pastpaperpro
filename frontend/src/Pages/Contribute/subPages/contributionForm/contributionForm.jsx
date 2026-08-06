@@ -217,6 +217,8 @@ export const ContributionForm = () => {
                             <option>6th Semester</option>
                             <option>7th Semester</option>
                             <option>8th Semester</option>
+                            <option>9th Semester</option>
+                            <option>10th Semester</option>
                         </select>
                     </div>
                     <div className="formGroup">

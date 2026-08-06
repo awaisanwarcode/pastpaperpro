@@ -11,10 +11,10 @@ import { useEffect, useState } from "react";
 import { delThePaper, getAllPapers, getFilteredPapersForSADashboard, publishThePaper, rejectThePaper } from "../../../../ApiCalls/api_call";
 
 export const Papers = () => {
-
     let [papers, setPapers] = useState(null);
+    let [loading, setLoading] = useState(false);
     useEffect(() => {
-        getAllPapers(setPapers);
+        getAllPapers(setPapers, setLoading);
     }, []);
 
     let [filters, setFilters] = useState({
@@ -25,7 +25,7 @@ export const Papers = () => {
     });
 
     const applyFilters = () => {
-        getFilteredPapersForSADashboard(filters, setPapers);
+        getFilteredPapersForSADashboard(filters, setFilters, setPapers, setLoading);
     }
 
     return (
@@ -49,31 +49,33 @@ export const Papers = () => {
                     <option value="">
                         Semester
                     </option>
-                    <option>1st</option>
-                    <option>2nd</option>
-                    <option>3rd</option>
-                    <option>4th</option>
-                    <option>5th</option>
-                    <option>6th</option>
-                    <option>7th</option>
-                    <option>8th</option>
+                    <option value="1st Semester">1st</option>
+                    <option value="2nd Semester">2nd</option>
+                    <option value="3rd Semester">3rd</option>
+                    <option value="4th Semester">4th</option>
+                    <option value="5th Semester">5th</option>
+                    <option value="6th Semester">6th</option>
+                    <option value="7th Semester">7th</option>
+                    <option value="8th Semester">8th</option>
+                    <option value="9th Semester">9th</option>
+                    <option value="10th Semester">10th</option>
                 </select>
                 <select value={filters.type} onChange={(e) => setFilters((prev) => ({ ...prev, ["type"]: e.target.value }))}>
                     <option value="">
                         Paper Type
                     </option>
-                    <option>Mid</option>
-                    <option>Final</option>
+                    <option value="Mid Term">Mid</option>
+                    <option value="Final Term">Final</option>
                 </select>
                 <select value={filters.status} onChange={(e) => setFilters((prev) => ({ ...prev, ["status"]: e.target.value }))}>
                     <option value="">
                         Status
                     </option>
-                    <option>Published</option>
-                    <option>Pending</option>
-                    <option>Rejected</option>
+                    <option value="published">Published</option>
+                    <option value="pending">Pending</option>
+                    <option value="rejected">Rejected</option>
                 </select>
-                <button onClick={() => applyFilters()}>
+                <button className="filterApplyBtn" onClick={applyFilters}>
                     Apply
                 </button>
             </div>
@@ -108,27 +110,30 @@ export const Papers = () => {
                                             </td>
                                             <td>
                                                 <div className="SA_PaperActions">
-                                                    <button title="Preview" onClick={() => window.open(v.paperImage)}>
+                                                    <button title="Preview" disabled={loading} onClick={() => window.open(v.paperImage)}>
                                                         <FaEye />
                                                     </button>
                                                     <button
                                                         className="publishBtn"
                                                         title="Publish"
-                                                        onClick={() => publishThePaper(v._id, setPapers)}
+                                                        disabled={loading}
+                                                        onClick={() => publishThePaper(v._id, setPapers, setLoading)}
                                                     >
                                                         <FaCheckCircle />
                                                     </button>
                                                     <button
                                                         className="rejectBtn"
                                                         title="Reject"
-                                                        onClick={() => rejectThePaper(v._id, setPapers)}
+                                                        disabled={loading}
+                                                        onClick={() => rejectThePaper(v._id, setPapers, setLoading)}
                                                     >
                                                         <FaTimesCircle />
                                                     </button>
                                                     <button
                                                         className="deleteBtn"
                                                         title="Delete"
-                                                        onClick={() => delThePaper(v._id, setPapers)}
+                                                        disabled={loading}
+                                                        onClick={() => delThePaper(v._id, setPapers, setLoading)}
                                                     >
                                                         <FaTrash />
                                                     </button>
@@ -138,7 +143,9 @@ export const Papers = () => {
                                     )
                                 })
                                 :
-                                <></>
+                                <tr>
+                                    <td>{(loading) ? "Loading ..." : "Papers not exist."}</td>
+                                </tr>
                         }
                     </tbody>
                 </table>

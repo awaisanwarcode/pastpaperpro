@@ -23,6 +23,8 @@ export const App = () => {
                     <img src="https://images.pexels.com/photos/760721/pexels-photo-760721.jpeg" alt="Home" />
                 </div>
             </section>
+                <p className='copyRightPara'>2026 &copy; All Rights Reserved. PastPapers Pro</p>
+
         </>
     )
 }
