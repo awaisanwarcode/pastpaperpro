@@ -99,9 +99,10 @@ export const Send_Success_Res = async (name, email, id, role, accountType, tempC
 
         res.cookie("token", token, {
             httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge: 1 * 60 * 60 * 1000
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            path: "/",
+            maxAge: 60 * 60 * 1000
         });
 
         return res.json({ success: true, message: "Account submitted successfully. It is now under review." });

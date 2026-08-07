@@ -239,9 +239,10 @@ export const login = async (req, res) => {
 
         res.cookie("token", token, {
             httpOnly: true,
-            secure: false, // process.env.NODE_ENV === "production"
-            sameSite: "lax",
-            maxAge: 1 * 60 * 60 * 1000
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            path: "/",
+            maxAge: 60 * 60 * 1000
         });
 
         res.json({ success: true, url: (user.role === "superadmin") ? `${process.env.SUPER_ADMIN_ROUTE}` : null });
@@ -527,14 +528,16 @@ export const googleLogin = (req, res) => {
     res.cookie("google_state", state, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        path: "/",
         maxAge: 10 * 60 * 1000
     });
 
     res.cookie("google_code_verifier", code_verifier, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        path: "/",
         maxAge: 10 * 60 * 1000
     })
 
@@ -602,9 +605,10 @@ export const googleCallback = async (req, res) => {
 
     res.cookie("token", authToken, {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax",
-        maxAge: 1 * 60 * 60 * 1000
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        path: "/",
+        maxAge: 60 * 60 * 1000
     });
     return res.redirect(`${process.env.FRONTEND_URL}/`);
 }
@@ -617,8 +621,9 @@ export const githubLogin = (req, res) => {
 
     res.cookie("github_state", state, {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        path: "/",
         maxAge: 10 * 60 * 1000
     });
 
@@ -705,9 +710,10 @@ export const githubCallback = async (req, res) => {
 
     res.cookie("token", authToken, {
         httpOnly: true,
-        secure: false, // process.env.NODE_ENV === "production"
-        sameSite: "lax",
-        maxAge: 1 * 60 * 60 * 1000
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        path: "/",
+        maxAge: 60 * 60 * 1000
     });
 
     return res.redirect(`${process.env.FRONTEND_URL}/`);
@@ -1312,9 +1318,10 @@ export const verifyEmailToChangeAccount = async (req, res) => {
 
         res.cookie("AC_Token", OTPToken, {
             httpOnly: true,
-            secure: false, // process.env.NODE_ENV === "production"
-            sameSite: "lax",
-            maxAge: 1 * 60 * 60 * 1000
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            path: "/",
+            maxAge: 10 * 60 * 1000
         });
         res.json({ success: true });
     } catch (error) {
@@ -1427,9 +1434,10 @@ export const ChangeAccountTypeCont = async (req, res) => {
 
         res.cookie("token", token, {
             httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge: 1 * 60 * 60 * 1000
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            path: "/",
+            maxAge: 60 * 60 * 1000
         });
 
         res.clearCookie("AC_Token");
@@ -1668,28 +1676,6 @@ export const delThePaper = async (req, res) => {
         res.json({ success: false, message: "Something went wrong." })
     }
 }
-
-// export const changeUserAccountType = (id, setAccount) => {
-//     try {
-//         if (!req.user) {
-//             return res.json({ success: false, message: "Invalid Attempt." });
-//         }
-
-//         if (req.user.role !== "superadmin") {
-//             return res.json({ success: false, message: "Invalid Attempt, Only SA Can access." });
-//         } else {
-//             let id = req.body.id;
-//             console.log("Id at 1455 line of controller = ", id);
-//             let paper = await Users.findById(id);
-//             paper.accountType = "published";
-//             await paper.save();
-//             res.json({ success: true });
-//         }
-//     } catch (error) {
-//         res.json({ success: false, message: "Something went wrong." })
-//     }
-// }
-
 
 // ===============================================
 // Users Account Approval/Rejection
