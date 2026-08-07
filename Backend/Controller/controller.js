@@ -26,12 +26,17 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 // =====================
 // Database Connection
 // =====================
-try {
-    await mongoose.connect(process.env.DB_URL);
-    console.log("Database connected successfully.");
-} catch (error) {
-    console.log("Error = ", error);
-}
+const connectDb = async () => {
+    try {
+        await mongoose.connect(process.env.DB_URL);
+        console.log("Database connected successfully.");
+    } catch (error) {
+        console.log("Error =", error);
+        process.exit(1);
+    }
+};
+
+connectDb();
 
 // ============================
 // AI SET UP
