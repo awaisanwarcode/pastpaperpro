@@ -12,5 +12,5 @@ app.use(cors({
 }));
 app.use(Router);
 app.listen(PORT, () => {
-    console.log(`Alhumdulilah App is listening on port ${port}`);
+    console.log(`Alhumdulilah App is listening on port ${PORT}`);
 })
