@@ -11,6 +11,6 @@ app.use(cors({
     credentials: true
 }));
 app.use(Router);
-app.listen(port, () => {
+app.listen(PORT, () => {
     console.log(`Alhumdulilah App is listening on port ${port}`);
 })
