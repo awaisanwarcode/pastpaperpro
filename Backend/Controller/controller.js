@@ -597,7 +597,7 @@ export const googleCallback = async (req, res) => {
 
     res.cookie("token", authToken, {
         httpOnly: true,
-        secure: false, // process.env.NODE_ENV === "production"
+        secure: false,
         sameSite: "lax",
         maxAge: 1 * 60 * 60 * 1000
     });

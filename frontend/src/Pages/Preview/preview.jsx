@@ -1,4 +1,5 @@
 import { FiChevronLeft, FiMessageCircle, FiSend, FiX } from "react-icons/fi";
+import { FaRobot } from "react-icons/fa6";
 import "./preview.css";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -180,7 +181,7 @@ export const PreviewPaper = () => {
                                 title="✨ Premium Feature"
                                 onClick={() => verifyPremiumUserAccessToAI(setChatOpen)}
                             >
-                                <FiMessageCircle />
+                                <FaRobot />
 
                                 <div className="premiumLock">
                                     🔒

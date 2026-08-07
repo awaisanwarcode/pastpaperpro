@@ -143,6 +143,17 @@ export const ContributionForm = () => {
                 >
                     <div className="formGroup">
                         <label>
+                            Institute Name
+                        </label>
+                        <input
+                            style={{ cursor: "not-allowed" }}
+                            type="text"
+                            value="KUST"
+                            readOnly
+                        />
+                    </div>
+                    <div className="formGroup">
+                        <label>
                             Subject Name
                         </label>
                         <input
