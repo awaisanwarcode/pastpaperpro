@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import "./register.css";
 import { FiCopy } from "react-icons/fi";
 import { Navbar } from "../../Components/Navbar/navbar";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { userRegisteration, verifyUserEmail } from "../../ApiCalls/api_call";
 import { appContext } from "../../Context/context";
 import { FaCheck } from "react-icons/fa";
@@ -262,7 +262,7 @@ export const Register = () => {
           </form>
           <p className="login-text">
             Already have an account?
-            <a href="/auth/login"> Login</a>
+            <Link to="/auth/login"> Login</Link>
           </p>
         </div>
       </section>

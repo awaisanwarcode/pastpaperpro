@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import "./login.css";
 import { FaGithub, FaGoogle } from "react-icons/fa";
 import { Navbar } from "../../Components/Navbar/navbar";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { loginCall } from "../../ApiCalls/api_call";
 import { useState } from "react";
 import { appContext } from "../../Context/context";
@@ -74,7 +74,7 @@ export const Login = () => {
                         </div>
                         <div>
                             <p className="forgot-password">
-                                <a href="/forgot-password">Forgot your password?</a>
+                                <Link to="/forgot-password">Forgot your password?</Link>
                             </p>
                         </div>
                         {
@@ -94,19 +94,19 @@ export const Login = () => {
                         <span>OR log in with</span>
                     </div>
                     <div className="social-login-btn-div">
-                        <button className="google-btn" onClick={() => window.open("http://localhost:3000/auth/google", "_self")}>
+                        <button className="google-btn" onClick={() => window.open(`${import.meta.env.VITE_API_URL}/auth/google`, "_self")}>
                             <FaGoogle />
                         </button>
-                        <button className="github-btn" onClick={() => window.open("http://localhost:3000/auth/github", "_self")}>
+                        <button className="github-btn" onClick={() => window.open(`${import.meta.env.VITE_API_URL}/auth/github`, "_self")}>
                             <FaGithub />
                         </button>
                     </div>
                     <p className="register-text">
                         Don't have an account?
-                        <a href="/auth/register"> Register</a>
+                        <Link to="/auth/register"> Register</Link>
                     </p>
                     <p className="accountChange-text">
-                        Want to <a href="/change-account"> Change Account </a>?
+                        Want to <Link to="/change-account"> Change Account </Link>?
                     </p>
                 </div>
             </section>
