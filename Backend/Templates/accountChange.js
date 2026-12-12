@@ -1,4 +1,4 @@
-export const changeAccountTypeEmail = (name, otp, newRole, newAccountType) => {
+export const changeAccountTypeEmail = (name, otp, newRole) => {
     return `
 <!DOCTYPE html>
 <html>
@@ -51,22 +51,12 @@ cellpadding="12"
 style="margin:25px 0;border-collapse:collapse;border:1px solid #e5e7eb;">
 
 <tr>
-<td style="background:#f8fafc;font-weight:bold;width:45%;">
+<td style="background:#f8fafc;font-weight:bold;">
 New Role
 </td>
 
 <td>
 ${newRole}
-</td>
-</tr>
-
-<tr>
-<td style="background:#f8fafc;font-weight:bold;">
-New Account Type
-</td>
-
-<td>
-${newAccountType}
 </td>
 </tr>
 

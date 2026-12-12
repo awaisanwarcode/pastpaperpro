@@ -1,14 +1,11 @@
 import {
     FaEye,
-    FaEdit,
-    FaTrash,
-    FaCheckCircle,
-    FaTimesCircle
+    FaTrash
 } from "react-icons/fa";
 import "./papers.css";
 import { disciplines } from "../../../../Store/disciplines";
 import { useEffect, useState } from "react";
-import { delThePaper, getAllPapers, getFilteredPapersForSADashboard, publishThePaper, rejectThePaper } from "../../../../ApiCalls/api_call";
+import { delThePaper, downloadThePaper, getAllPapers, getFilteredPapersForSADashboard } from "../../../../ApiCalls/api_call";
 
 export const Papers = () => {
     let [papers, setPapers] = useState(null);
@@ -20,8 +17,7 @@ export const Papers = () => {
     let [filters, setFilters] = useState({
         discipline: "",
         semester: "",
-        type: "",
-        status: ""
+        type: ""
     });
 
     const applyFilters = () => {
@@ -67,14 +63,6 @@ export const Papers = () => {
                     <option value="Mid Term">Mid</option>
                     <option value="Final Term">Final</option>
                 </select>
-                <select value={filters.status} onChange={(e) => setFilters((prev) => ({ ...prev, ["status"]: e.target.value }))}>
-                    <option value="">
-                        Status
-                    </option>
-                    <option value="published">Published</option>
-                    <option value="pending">Pending</option>
-                    <option value="rejected">Rejected</option>
-                </select>
                 <button className="filterApplyBtn" onClick={applyFilters}>
                     Apply
                 </button>
@@ -85,8 +73,8 @@ export const Papers = () => {
                         <tr>
                             <th>Subject</th>
                             <th>Type</th>
+                            <th>File</th>
                             <th>Year</th>
-                            <th>Status</th>
                             <th>Contributor</th>
                             <th>Actions</th>
                         </tr>
@@ -99,35 +87,19 @@ export const Papers = () => {
                                         <tr key={i}>
                                             <td>{v.subject}</td>
                                             <td>{v.type}</td>
-                                            <td>{v.year}</td>
                                             <td>
-                                                <span className={`paperStatus ${v.status}`}>
-                                                    {v.status}
+                                                <span className={`fileBadge ${v.paperFileType === "pdf" ? "pdf" : "image"}`}>
+                                                    {v.paperFileType === "pdf" ? "PDF" : "Image"}
                                                 </span>
                                             </td>
+                                            <td>{v.year}</td>
                                             <td>
                                                 {v.contributor}
                                             </td>
                                             <td>
                                                 <div className="SA_PaperActions">
-                                                    <button title="Preview" disabled={loading} onClick={() => window.open(v.paperImage)}>
+                                                    <button title="Preview" disabled={loading} onClick={() => v.paperFileType === "pdf" ? downloadThePaper(v._id) : window.open(v.paperImages?.[0] || v.paperImage)}>
                                                         <FaEye />
-                                                    </button>
-                                                    <button
-                                                        className="publishBtn"
-                                                        title="Publish"
-                                                        disabled={loading}
-                                                        onClick={() => publishThePaper(v._id, setPapers, setLoading)}
-                                                    >
-                                                        <FaCheckCircle />
-                                                    </button>
-                                                    <button
-                                                        className="rejectBtn"
-                                                        title="Reject"
-                                                        disabled={loading}
-                                                        onClick={() => rejectThePaper(v._id, setPapers, setLoading)}
-                                                    >
-                                                        <FaTimesCircle />
                                                     </button>
                                                     <button
                                                         className="deleteBtn"

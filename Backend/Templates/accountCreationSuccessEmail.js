@@ -1,4 +1,4 @@
-export const accountCreationSuccessEmail = (name, role, accountType) => {
+export const accountCreationSuccessEmail = (name, role) => {
 return `
 <!DOCTYPE html>
 <html>
@@ -59,16 +59,6 @@ ${role}
 
 <tr>
 <td style="background:#f8fafc;font-weight:bold;">
-Account Type
-</td>
-
-<td>
-${accountType}
-</td>
-</tr>
-
-<tr>
-<td style="background:#f8fafc;font-weight:bold;">
 Status
 </td>
 
@@ -80,7 +70,7 @@ Approved ✓
 </table>
 
 <p style="font-size:15px;line-height:1.7;color:#555;">
-You can now access all features available for your account type.
+You can now access all features on the platform for free.
 </p>
 
 <p style="font-size:15px;line-height:1.7;color:#555;">

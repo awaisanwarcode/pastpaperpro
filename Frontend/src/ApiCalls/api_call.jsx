@@ -1,12 +1,14 @@
 import axios from "axios";
 export const API_URL = import.meta.env.VITE_API_URL;
 
+let authRequestSeq = 0;
+
 // =======================
 // Registration
 // =======================
 export const userRegisteration = (credentails, setOtp, setMessage) => {
     setMessage({ message: "Sending verification code...", type: "success" });
-    axios.post(`${API_URL}/user/register`, credentails, {
+    return axios.post(`${API_URL}/user/register`, credentails, {
         headers: {
             'Content-Type': 'multipart/form-data'
         },
@@ -27,9 +29,10 @@ export const userRegisteration = (credentails, setOtp, setMessage) => {
 // =======================
 // Verify User Email
 // =======================
-export const verifyUserEmail = (credentails, navigate, setMessage, setIsLoggedIn) => {
+export const verifyUserEmail = (credentails, navigate, setMessage, setIsLoggedIn, setRole) => {
+    authRequestSeq++;
     setMessage({ message: "Loading, please wait...", type: "success" })
-    axios.post(`${API_URL}/user/email/verify`, credentails, {
+    return axios.post(`${API_URL}/user/email/verify`, credentails, {
         headers: {
             'Content-Type': 'multipart/form-data'
         },
@@ -38,6 +41,7 @@ export const verifyUserEmail = (credentails, navigate, setMessage, setIsLoggedIn
         .then((res) => {
             if (res.data.success) {
                 setIsLoggedIn(true);
+                setRole(res.data.role);
                 navigate("/");
             } else {
                 setMessage({ message: res.data.message, type: "error" });
@@ -50,12 +54,14 @@ export const verifyUserEmail = (credentails, navigate, setMessage, setIsLoggedIn
 // =======================
 // Login
 // =======================
-export const loginCall = (credentails, setMessage, navigate, setIsLoggedIn) => {
-    axios.post(`${API_URL}/user/login`, credentails, {
+export const loginCall = (credentails, setMessage, navigate, setIsLoggedIn, setRole) => {
+    authRequestSeq++;
+    return axios.post(`${API_URL}/user/login`, credentails, {
         withCredentials: true
     }).then((res) => {
         if (res.data.success) {
             setIsLoggedIn(true);
+            setRole(res.data.role);
             if (res.data.url) {
                 navigate(res.data.url);
             } else {
@@ -72,12 +78,14 @@ export const loginCall = (credentails, setMessage, navigate, setIsLoggedIn) => {
 // =======================
 // Logout
 // =======================
-export const logoutCall = (setIsLoggedIn) => {
+export const logoutCall = (setIsLoggedIn, setRole) => {
+    authRequestSeq++;
     axios.get(`${API_URL}/user/logout`, {
         withCredentials: true
     }).then((res) => {
         if (res.data.success) {
             setIsLoggedIn(false);
+            setRole(null);
             window.location.replace("/");
         }
     }).catch((err) => {
@@ -88,12 +96,18 @@ export const logoutCall = (setIsLoggedIn) => {
 // =====================
 // Is User Logged In?
 // =====================
-export const isUserLoggedIn = (setIsLoggedIn) => {
+export const isUserLoggedIn = (setIsLoggedIn, setRole) => {
+    const requestId = ++authRequestSeq;
     axios.get(`${API_URL}/user/isLoggedIn`, {
         withCredentials: true
     }).then((res) => {
+        if (requestId !== authRequestSeq) return;
         if (res.data.success) {
             setIsLoggedIn(true);
+            setRole(res.data.role);
+        } else {
+            setIsLoggedIn(false);
+            setRole(null);
         }
     }).catch((err) => {
         console.log(err);
@@ -103,9 +117,9 @@ export const isUserLoggedIn = (setIsLoggedIn) => {
 // =======================
 // Upload Paper
 // =======================
-export const uploadPaper = (paperData, setMessage, setPaper, setPaperImage, setAgreement) => {
+export const uploadPaper = (paperData, setMessage, setPaper, setPaperFiles, setAgreement) => {
     setMessage({ message: "Processing...", type: "success" });
-    axios.post(`${API_URL}/user/upload/paper`, paperData, {
+    return axios.post(`${API_URL}/user/upload/paper`, paperData, {
         withCredentials: true,
         headers: {
             "Content-Type": 'multipart/form-data'
@@ -123,7 +137,7 @@ export const uploadPaper = (paperData, setMessage, setPaper, setPaperImage, setA
                 type: "",
                 description: ""
             });
-            setPaperImage(null);
+            setPaperFiles([]);
             setAgreement(false);
         } else {
             setMessage({ message: res.data.message, type: "error" });
@@ -177,14 +191,15 @@ export const getPastpapers = (setPastpapers, setLoading) => {
 // ===========================================================
 // Get Single Pastpaper
 // ===========================================================
-export const getPaper = (id, setPaperImg, setLoading, navigate) => {
+export const getPaper = (id, setPaperImgs, setFileType, setLoading, navigate) => {
     setLoading(true);
     axios.post(`${API_URL}/get/paper`, { id }, {
         withCredentials: true
     }).then((res) => {
         if (res.data.success) {
             setLoading(false);
-            setPaperImg(res.data.img);
+            setFileType(res.data.fileType || "image");
+            setPaperImgs(res.data.imgs?.length ? res.data.imgs : (res.data.img ? [res.data.img] : []));
         }
 
         if (!res.data.success && res.data.message === "Please login first.") {
@@ -194,7 +209,8 @@ export const getPaper = (id, setPaperImg, setLoading, navigate) => {
         if (!res.data.success) {
             alert(res.data.message);
             setLoading(false);
-            setPaperImg(null);
+            setPaperImgs([]);
+            setFileType("image");
             navigate("/pastpapers");
         }
     }).catch((err) => {
@@ -210,7 +226,7 @@ export const verifyEmailForPassRecvry = (setOtpsent, setMessage, email) => {
         message: "Sending OTP, Please wait...",
         type: "success"
     });
-    axios.post(`${API_URL}/forget/password`, { email })
+    return axios.post(`${API_URL}/forget/password`, { email })
         .then((res) => {
             if (res.data.success) {
                 setMessage({
@@ -240,7 +256,7 @@ export const resetPassword = (setMessage, data) => {
         message: "Reseting your password...",
         type: "success"
     });
-    axios.post(`${API_URL}/reset/password`, data)
+    return axios.post(`${API_URL}/reset/password`, data)
         .then((res) => {
             if (res.data.success) {
                 window.location.replace("/");
@@ -309,7 +325,11 @@ export const getPaperToEdit = (id, setPaper, setAgreement) => {
                 year: res.data.paperData.year,
                 type: res.data.paperData.type,
                 description: res.data.paperData.description,
-                paperImage: res.data.paperData.paperImage
+                paperImage: res.data.paperData.paperImage,
+                paperImages: res.data.paperData.paperImages?.length
+                    ? res.data.paperData.paperImages
+                    : (res.data.paperData.paperImage ? [res.data.paperData.paperImage] : []),
+                paperFileType: res.data.paperData.paperFileType || "image"
             });
         }
     }).catch((err) => {
@@ -326,7 +346,7 @@ export const savePaperChanges = (setMessage, paperData) => {
         type: "success"
     });
 
-    axios.post(`${API_URL}/save/changes`, paperData, {
+    return axios.post(`${API_URL}/save/changes`, paperData, {
         withCredentials: true,
         headers: {
             "Content-Type": "multipart/form-data"
@@ -372,12 +392,13 @@ export const getFilteredPapers = (setPastpapers, filters, setLoading) => {
 // ===========================================================
 // Download The Paper
 // ===========================================================
-export const downloadThePaper = (paperId, paperImage) => {
-    axios.post(`${API_URL}/download/paper`, { paperId, paperImage }, {
+export const downloadThePaper = (paperId) => {
+    axios.post(`${API_URL}/download/paper`, { paperId }, {
         withCredentials: true
     }).then((res) => {
         if (res.data.success) {
-            window.open(res.data.url);
+            const urls = res.data.urls?.length ? res.data.urls : (res.data.url ? [res.data.url] : []);
+            urls.forEach((url) => window.open(url, "_blank"));
         } else {
             alert(res.data.message);
         }
@@ -387,9 +408,9 @@ export const downloadThePaper = (paperId, paperImage) => {
 }
 
 // ===========================================================
-// Verification of Premium User to Grant Access to AI Chatbot
+// Verification of User to Grant Access to AI Chatbot
 // ===========================================================
-export const verifyPremiumUserAccessToAI = (setChatOpen) => {
+export const verifyUserAccessToAI = (setChatOpen) => {
     axios.get(`${API_URL}/ai/grantAccess`, {
         withCredentials: true
     }).then((res) => {
@@ -459,6 +480,8 @@ export const verifyEmailToChangeAccount = (setLoading, setMessage, setOTPSent, f
             text: "something went wrong.",
             type: "error"
         });
+    }).finally(() => {
+        setLoading(false);
     });
 }
 
@@ -488,7 +511,8 @@ export const getUserAccDetails = (setAccountData, setMessage) => {
 // ========================================
 // Change (Upgrade/Downgrade) Account Type
 // ========================================
-export const ChangeAccountTypeApi = (setLoading, setMessage, formData) => {
+export const ChangeAccountTypeApi = (setLoading, setMessage, formData, setRole) => {
+    authRequestSeq++;
     setLoading(true);
     setMessage({
         text: "loading ...",
@@ -502,6 +526,7 @@ export const ChangeAccountTypeApi = (setLoading, setMessage, formData) => {
     }).then((res) => {
         if (res.data.success) {
             setLoading(false);
+            setRole(res.data.role);
             setMessage({
                 text: res.data.message,
                 type: "success"
@@ -586,12 +611,7 @@ export const getFilteredAccountsData = (filters, setFilters, setAccounts, setLoa
 // =============================
 export const changeUserStatus = (id, setAccount, newValue, setLoading) => {
     setLoading(true);
-    let payload = { id, newValue };
-    if (newValue === "un-verified") {
-        let reason = prompt("Enter the reason of rejection : ");
-        payload.reason = reason
-    }
-    axios.post(`${API_URL}/change/status`, payload, {
+    axios.post(`${API_URL}/change/status`, { id, newValue }, {
         withCredentials: true
     }).then((res) => {
         if (!res.data.success) {
@@ -643,74 +663,14 @@ export const getFilteredPapersForSADashboard = (filters, setFilters, setPapers, 
         }
     }).catch((err) => {
         alert("Somthing went wrong.");
+    }).finally(() => {
+        setLoading(false);
     });
     setFilters({
         discipline: "",
         semester: "",
-        type: "",
-        status: ""
-    }).finally(() => {
-        setLoading(false);
+        type: ""
     });
-}
-
-// =============================
-// Paper Approved
-// =============================
-export const publishThePaper = (paperId, setPapers, setLoading) => {
-    setLoading(true);
-    axios.post(`${API_URL}/publish/paper`, { paperId }, {
-        withCredentials: true
-    }).then((res) => {
-        if (!res.data.success) {
-            alert(res.data.message);
-        } else {
-            // Changing Status of respected paper
-            setPapers((prev) =>
-                prev.map((paper) =>
-                    paper._id.toString() === paperId
-                        ? { ...paper, status: "published" }
-                        : paper
-                )
-            );
-        }
-    }).catch((err) => {
-        alert("Something went wrong.")
-    }).finally(() => {
-        setLoading(false);
-    })
-}
-
-// =============================
-// Paper Rejected
-// =============================
-export const rejectThePaper = (paperId, setPapers, setLoading) => {
-    setLoading(true);
-    let reason = prompt("Enter the reason of rejection.");
-    if (reason) {
-        axios.post(`${API_URL}/reject/paper`, { paperId, reason }, {
-            withCredentials: true
-        }).then((res) => {
-            console.log(res.data);
-            if (!res.data.success) {
-                alert(res.data.message);
-            } else {
-                setPapers((prev) =>
-                    prev.map((paper) =>
-                        paper._id.toString() === paperId
-                            ?
-                            { ...paper, status: "rejected" }
-                            :
-                            paper
-                    )
-                );
-            }
-        }).catch((err) => {
-            alert("Something went wrong.")
-        }).finally(() => {
-            setLoading(false);
-        });
-    }
 }
 
 // =============================

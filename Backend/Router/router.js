@@ -49,10 +49,10 @@ Router.post("/download/paper", UserMw, controller.paperDownload);
 // ======================================================
 // User Contributions
 // ======================================================
-Router.post("/user/upload/paper", UserMw, upload.single("paperImage"), controller.uploadPaper);
+Router.post("/user/upload/paper", UserMw, upload.array("paperFiles", 2), controller.uploadPaper);
 Router.get("/get/contributions", UserMw, controller.getContributions);
 Router.post("/get/paperDetails/toEdit", UserMw, controller.getPaperDetailsToEdit);
-Router.post("/save/changes", UserMw, upload.single("updatedImage"), controller.saveEditedPaper);
+Router.post("/save/changes", UserMw, upload.array("updatedFiles", 2), controller.saveEditedPaper);
 Router.post("/del/contributions", UserMw, controller.delContribution);
 
 // ======================================================
@@ -76,8 +76,6 @@ Router.get("/get/all/accounts", UserMw, controller.getAllAccounts);
 Router.post("/filtered/accounts", UserMw, controller.getFilteredAccounts);
 Router.get("/get/all/papers", UserMw, controller.getAllPapers);
 Router.post("/SADashboard/filtered/papers", UserMw, controller.getFilteredPapersForSADashboard);
-Router.post("/publish/paper", UserMw, controller.publishThePaper);
-Router.post("/reject/paper", UserMw, controller.rejectThePaper);
 Router.post("/del/paper", UserMw, controller.delThePaper);
 Router.post("/del/account", UserMw, controller.delTheAccount);
 Router.post("/change/status", UserMw, controller.changeUserStatus);

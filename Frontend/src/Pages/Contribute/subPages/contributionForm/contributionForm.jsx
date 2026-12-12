@@ -1,6 +1,6 @@
 import "./contributionForm.css";
 import { useEffect, useState } from "react";
-import { FiUpload } from "react-icons/fi";
+import { FiFileText, FiUpload } from "react-icons/fi";
 import { getPaperToEdit, savePaperChanges, uploadPaper } from "../../../../ApiCalls/api_call";
 import { useSearchParams } from "react-router-dom";
 import { disciplines } from "../../../../Store/disciplines";
@@ -17,10 +17,13 @@ export const ContributionForm = () => {
         discipline: "",
         semester: "",
         year: "",
-        type: ""
+        type: "",
+        paperImages: [],
+        paperFileType: "image"
     });
     const [agreement, setAgreement] = useState(false);
-    const [paperImage, setPaperImage] = useState(null);
+    const [paperFiles, setPaperFiles] = useState([]);
+    const [submitting, setSubmitting] = useState(false);
     let [searchParams, setSearchParams] = useSearchParams();
     let PaperId = searchParams.get("id");
     let [entitiesChanged, setEntitiesChanged] = useState([]);
@@ -57,10 +60,45 @@ export const ContributionForm = () => {
     // =================================================
     // Handling file upload in edit + normal form
     // =================================================
+    const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+    const MAX_PDF_SIZE = 20 * 1024 * 1024;
+
     const handleFile = (e) => {
-        if (e.target.files.length > 0) {
-            setPaperImage(e.target.files[0]);
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+
+        const isPdf = (file) => file.type === "application/pdf";
+        const isImage = (file) => ["image/png", "image/jpeg", "image/jpg"].includes(file.type);
+        const pdfs = files.filter(isPdf);
+        const images = files.filter(isImage);
+
+        if (images.length + pdfs.length !== files.length) {
+            setMessage({ message: "Only JPG, JPEG, PNG or PDF files are allowed.", type: "error" });
+            return;
         }
+
+        if (pdfs.length > 0 && files.length !== 1) {
+            setMessage({ message: "Upload either a single PDF or up to 2 images.", type: "error" });
+            return;
+        }
+
+        if (images.length > 2) {
+            setMessage({ message: "You can upload up to 2 images.", type: "error" });
+            return;
+        }
+
+        if (images.some((file) => file.size > MAX_IMAGE_SIZE)) {
+            setMessage({ message: "Each image must be 10 MB or less.", type: "error" });
+            return;
+        }
+
+        if (pdfs.some((file) => file.size > MAX_PDF_SIZE)) {
+            setMessage({ message: "PDF must be 20 MB or less.", type: "error" });
+            return;
+        }
+
+        setMessage({ message: null, type: null });
+        setPaperFiles(files);
 
         if (PaperId) {
             setEntitiesChanged((prev) =>
@@ -68,7 +106,8 @@ export const ContributionForm = () => {
             );
             setPaper(prev => ({
                 ...prev,
-                "paperImage": null
+                paperImages: [],
+                paperImage: null
             }));
         }
     };
@@ -78,6 +117,7 @@ export const ContributionForm = () => {
     // =================================================
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (submitting) return;
         if (!agreement) {
             setMessage({
                 message: "please check the checkbox",
@@ -85,7 +125,8 @@ export const ContributionForm = () => {
             })
             return;
         }
-        if (!paperImage && !paper.paperImage) {
+        const hasExistingFiles = paper.paperImages?.length > 0 || paper.paperImage;
+        if (!paperFiles.length && !hasExistingFiles) {
             setMessage({
                 message: "please upload the paper.",
                 type: "error"
@@ -100,26 +141,45 @@ export const ContributionForm = () => {
         paperData.append("semester", paper.semester)
         paperData.append("year", paper.year)
         paperData.append("type", paper.type)
-        paperData.append("paperImage", paperImage);
+        paperFiles.forEach((file) => paperData.append("paperFiles", file));
         paperData.append("agreement", agreement);
 
+        setSubmitting(true);
         if (!PaperId) {
-            uploadPaper(paperData, setMessage, setPaper, setPaperImage, setAgreement)
+            uploadPaper(paperData, setMessage, setPaper, setPaperFiles, setAgreement)
+                .finally(() => setSubmitting(false));
         }
         else {
             let editData = new FormData()
             entitiesChanged.map((entity) => {
                 if (entity === "paperImage") {
-                    editData.append("updatedImage", paperImage);
+                    paperFiles.forEach((file) => editData.append("updatedFiles", file));
                 } else {
                     editData.append(entity, paper[entity]);
                 }
             });
             editData.append("id", PaperId);
             editData.append("entitiesChanged", JSON.stringify(entitiesChanged))
-            savePaperChanges(setMessage, editData);
+            savePaperChanges(setMessage, editData)
+                .finally(() => setSubmitting(false));
         }
     };
+
+    const displayFiles = paperFiles.length
+        ? paperFiles.map((file) => ({
+            url: URL.createObjectURL(file),
+            type: file.type,
+            name: file.name
+        }))
+        : (paper.paperImages?.length
+            ? paper.paperImages.map((url) => ({
+                url,
+                type: paper.paperFileType,
+                name: "Uploaded paper"
+            }))
+            : (paper.paperImage
+                ? [{ url: paper.paperImage, type: paper.paperFileType || "image", name: "Uploaded paper" }]
+                : []));
 
     return (
         <>
@@ -274,7 +334,7 @@ export const ContributionForm = () => {
                     <div className="formGroup fullWidth">
 
                         <label>
-                            Upload Past Paper Images
+                            Upload Past Paper
                         </label>
 
                         <label
@@ -282,15 +342,38 @@ export const ContributionForm = () => {
                             className="uploadBox"
                         >
 
-                            {(paperImage || paper.paperImage)
+                            {displayFiles.length > 0
                                 ?
-                                <img style={{ width: "100%" }} src={(paper.paperImage) ? paper.paperImage : URL.createObjectURL(paperImage)}></img>
+                                <div className="paperFilePreviews">
+                                    {
+                                        displayFiles.map((file, index) => {
+                                            const isPdf = file.type === "application/pdf" || file.type === "pdf";
+                                            return (
+                                                <div className="paperFilePreview" key={index}>
+                                                    {
+                                                        isPdf
+                                                            ?
+                                                            <>
+                                                                <FiFileText className="pdfPreviewIcon" />
+                                                                <p>{file.name}</p>
+                                                            </>
+                                                            :
+                                                            <img src={file.url} alt={`Paper ${index + 1}`} />
+                                                    }
+                                                    <span className={`fileTypeTag ${isPdf ? "pdf" : "image"}`}>
+                                                        {isPdf ? "PDF" : "Image"}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })
+                                    }
+                                </div>
                                 :
                                 <>
                                     <FiUpload className="uploadIcon" />
 
                                     <h3>
-                                        Drag & Drop Images Here
+                                        Drag & Drop Paper Files Here
                                     </h3>
 
                                     <p>
@@ -298,7 +381,10 @@ export const ContributionForm = () => {
                                     </p>
 
                                     <span>
-                                        JPG, JPEG, PNG • Maximum 10 MB
+                                        1 image (one-sided), 2 images (two-sided), or 1 PDF
+                                    </span>
+                                    <span>
+                                        JPG, JPEG, PNG up to 10 MB each • PDF up to 20 MB
                                     </span>
                                 </>
                             }
@@ -307,7 +393,8 @@ export const ContributionForm = () => {
                         <input
                             id="paperImageUpload"
                             type="file"
-                            accept="image/png,image/jpeg,image/jpg"
+                            accept="image/png,image/jpeg,image/jpg,application/pdf"
+                            multiple
                             hidden
                             onChange={(e) => handleFile(e)}
                         />
@@ -341,9 +428,10 @@ export const ContributionForm = () => {
                     <button
                         type="submit"
                         className="submitContributionBtn"
+                        disabled={submitting}
                     >
                         <FiUpload />
-                        Upload Contribution
+                        {submitting ? (PaperId ? "Saving..." : "Uploading...") : "Upload Contribution"}
                     </button>
                 </form>
             </section>

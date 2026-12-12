@@ -43,9 +43,7 @@
 }
 
 .login-nav-btn,
-.register-nav-btn,
-.logout-nav-btn,
-.accountChange-nav-btn {
+.register-nav-btn {
     padding: 10px 22px;
     border-radius: 10px;
     font-size: .95rem;
@@ -66,8 +64,7 @@
     color: white;
 }
 
-.register-nav-btn,
-.accountChange-nav-btn {
+.register-nav-btn {
     border: 2px solid #2563eb;
     background: #2563eb;
     color: white;
@@ -78,28 +75,84 @@
     transform: translateY(-2px);
 }
 
-.logout-nav-btn {
-    border: 2px solid #eb3225;
-    background: #eb4325;
-    color: white;
-    margin-left: 10px;
-    border-radius: 40px;
+.profile-menu {
+    position: relative;
+    display: flex;
+    align-items: center;
 }
 
-.logout-nav-btn:hover {
-    background-color: white;
-    color: #eb3225;
-    box-shadow: none;
+.profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: .25s;
 }
 
-.accountChange-nav-btn {
-    border-radius: 40px;
-}
-
-.accountChange-nav-btn:hover {
-    background-color: white;
+.profile-btn:hover {
     color: #2563eb;
-    box-shadow: none;
+}
+
+.profile-btn svg:last-child {
+    font-size: 1rem;
+    transition: .25s;
+}
+
+.profile-btn.open svg:last-child {
+    transform: rotate(180deg);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    min-width: 200px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+    z-index: 1100;
+}
+
+.profile-dropdown button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #334155;
+    font-size: .95rem;
+    font-weight: 500;
+    font-family: "Outfit", sans-serif;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.profile-dropdown button:hover {
+    background: #f1f5f9;
+    color: #2563eb;
+}
+
+.profile-dropdown .profile-logout {
+    color: #dc2626;
+}
+
+.profile-dropdown .profile-logout:hover {
+    background: #fee2e2;
+    color: #dc2626;
 }
 
 .hamburger {
@@ -128,15 +181,9 @@
     }
 
     .login-nav-btn,
-    .register-nav-btn,
-    .logout-nav-btn,
-    .accountChange-nav-btn {
+    .register-nav-btn {
         padding: 8px 16px;
         font-size: 0.82rem;
-    }
-
-    .logout-nav-btn {
-        margin-left: 6px;
     }
 
 }
@@ -162,5 +209,15 @@
 
     .nav-links.active {
         transform: translateY(0);
+    }
+
+    .profile-menu {
+        justify-content: center;
+    }
+
+    .profile-dropdown {
+        top: calc(100% + 8px);
+        right: 50%;
+        transform: translateX(50%);
     }
 }

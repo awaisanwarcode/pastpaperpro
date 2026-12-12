@@ -183,9 +183,14 @@ export const PastPapers = () => {
                                                     <span className="paper-code">
                                                         {paper.code}
                                                     </span>
-                                                    <span className={`paper-type ${paper.type.toLowerCase().replace(" ", "-")}`}>
-                                                        {paper.type}
-                                                    </span>
+                                                    <div className="card-header-tags">
+                                                        <span className={`paper-file-badge ${paper.paperFileType === "pdf" ? "pdf" : "image"}`}>
+                                                            {paper.paperFileType === "pdf" ? "PDF" : "Image"}
+                                                        </span>
+                                                        <span className={`paper-type ${paper.type.toLowerCase().replace(" ", "-")}`}>
+                                                            {paper.type}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                                 <h3 className="paper-subject">
                                                     {paper.subject}
@@ -222,7 +227,7 @@ export const PastPapers = () => {
                                                 <div className="card-footer">
                                                     <button
                                                         className="download-btn"
-                                                        onClick={() => { downloadThePaper(paper._id, paper.paperImage) }}
+                                                        onClick={() => { downloadThePaper(paper._id) }}
                                                     >
                                                         <FiArrowDownCircle />
                                                         Download Paper

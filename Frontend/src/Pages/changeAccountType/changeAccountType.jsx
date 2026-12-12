@@ -1,26 +1,22 @@
 import { Navbar } from "../../Components/Navbar/navbar";
-import { FiArrowRight, FiCopy, FiUser } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 import "./changeAccountType.css";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { appContext } from "../../Context/context";
 import { ChangeAccountTypeApi, getUserAccDetails, verifyEmailToChangeAccount } from "../../ApiCalls/api_call";
-import { useEffect } from "react";
 
 export const ChangeAccountType = () => {
+    let { setRole } = useContext(appContext);
     let [formData, setFormData] = useState({
-        email: "",
-        password: "",
         newRole: "",
-        newAccountType: "",
         OTP: ""
     });
     let [OTPSent, setOTPSent] = useState(false);
     let [loading, setLoading] = useState(false);
-    let [showImg, setShowImg] = useState(null);
     let [message, setMessage] = useState({
         text: null,
         type: null
     });
-    let [textCopied, setTextCopied] = useState(false);
     let [accountData, setAccountData] = useState(null);
 
     useEffect(() => {
@@ -35,29 +31,24 @@ export const ChangeAccountType = () => {
     }
 
     const handleSubmit = (e) => {
-        if (!formData.newAccountType || !formData.newRole) {
-            return alert("Please all the required fields.")
+        e.preventDefault();
+        if (!formData.newRole) {
+            return alert("Please select your new role.");
         }
 
-        if (formData.newAccountType === accountData.accountType && formData.newRole === accountData.role) {
+        if (accountData && formData.newRole === accountData.role) {
             return alert("No changes detected.");
         }
 
-        if (formData.newAccountType === "premium" && accountData.accountType === "free" && !showImg) {
-            return alert("payment proof is mandatory");
-        }
-
         let data = new FormData();
-        data.append("newRole", formData.newRole)
-        data.append("newAccountType", formData.newAccountType);
+        data.append("newRole", formData.newRole);
         if (OTPSent) {
             data.append("OTP", formData.OTP);
-            data.append("img", showImg);
         }
         if (!OTPSent) {
             verifyEmailToChangeAccount(setLoading, setMessage, setOTPSent, formData);
         } else {
-            ChangeAccountTypeApi(setLoading, setMessage, data)
+            ChangeAccountTypeApi(setLoading, setMessage, data, setRole)
         }
     }
     return (
@@ -65,10 +56,10 @@ export const ChangeAccountType = () => {
             <Navbar />
             <section className="accountTypePage">
                 <div className="accountTypeCard">
-                    <h2>Change Account Type</h2>
+                    <h2>Change Account Role</h2>
                     <p className="accountTypeDescription">
-                        Switch your account type according to your needs.
-                        Your request will be reviewed before the changes are applied.
+                        Switch between Student and Contributor roles.
+                        Verify the change with the OTP sent to your email.
                     </p>
                     <div className="accountTypeGroup">
                         <label>Current Role</label>
@@ -80,18 +71,9 @@ export const ChangeAccountType = () => {
                         />
                     </div>
                     <div className="accountTypeGroup">
-                        <label>Current Account Type</label>
-                        <input
-                            value={(accountData) ? accountData.accountType : ""}
-                            type="text"
-                            required
-                            readOnly
-                        />
-                    </div>
-                    <div className="accountTypeGroup">
                         <label>Select New Role</label>
                         <select name="newRole" value={formData.newRole} onChange={handleChange}>
-                            <option>Select Role</option>
+                            <option value="">Select Role</option>
                             <option value="student">
                                 Student
                             </option>
@@ -100,64 +82,10 @@ export const ChangeAccountType = () => {
                             </option>
                         </select>
                     </div>
-                    <div className="accountTypeGroup">
-                        <label>Select New Account Type</label>
-                        <select name="newAccountType" value={formData.newAccountType} onChange={handleChange}>
-                            <option>Select Account Type</option>
-                            <option value="free">
-                                Free
-                            </option>
-                            <option value="premium">
-                                Premium
-                            </option>
-                        </select>
-                    </div>
-                    {
-                        (formData.newAccountType === "premium" && accountData.accountType === "free")
-                            ?
-                            <div className="input-group">
-                                <label>Payment Screen Shot</label>
-                                <div className="imageCont">
-                                    <label className="paymentImgLabel" htmlFor="imgInp">
-                                        {
-                                            (showImg) ?
-                                                <img src={URL.createObjectURL(showImg)} alt="Payment Screenshot" />
-                                                :
-                                                <>
-                                                    <span id="addImgCircle">+</span>
-                                                    <p className="premiumFee">
-                                                        Premium Plan Fee: <strong>Rs. 300 per year</strong>
-                                                    </p>
-                                                    <p className="uploadHint">
-                                                        Upload your payment screenshot to continue
-                                                    </p>
-                                                </>
-                                        }
-                                    </label>
-                                    <input id="imgInp" onChange={(e) => { setShowImg(e.target.files[0]) }} type="file"></input>
-                                </div>
-                                <label>Account No.</label>
-                                <div className="paymentDetailsCont">
-                                    <span>
-                                        <h3>EasyPaisa <p onClick={async (e) => { await navigator.clipboard.writeText("03180551260"); setTextCopied(true); }} className="copyBtn"><FiCopy /></p></h3>
-                                        <p className="accountNo"><b>Account No : </b> 03180551260</p>
-                                        {
-                                            (textCopied)
-                                                ?
-                                                <p className="copiedPara">Copied!</p>
-                                                :
-                                                <></>
-                                        }
-                                    </span>
-                                </div>
-                            </div>
-                            :
-                            <></>
-                    }
                     {
                         (OTPSent)
                             ?
-                            < div className="accountTypeGroup">
+                            <div className="accountTypeGroup">
                                 <label>OTP</label>
                                 <input
                                     name="OTP"
@@ -185,21 +113,18 @@ export const ChangeAccountType = () => {
                         <h4>What changes?</h4>
                         <ul>
                             <li>
-                                Student accounts can browse and download past papers.
+                                Student accounts can browse, preview and download past papers.
                             </li>
                             <li>
                                 Contributor accounts can upload, edit and manage papers.
                             </li>
                             <li>
-                                Free accounts can download up to 10 papers and cannot access premium features.
-                            </li>
-                            <li>
-                                Premium accounts have unlimited downloads and access to all premium features.
+                                All features on the platform are free to use.
                             </li>
                         </ul>
                     </div>
                     <button className="accountTypeButton" disabled={loading} onClick={handleSubmit}>
-                        {(OTPSent) ? "Change Account Type" : "Verify Email"}
+                        {(OTPSent) ? "Change Role" : "Verify Email"}
                         <FiArrowRight />
                     </button>
                 </div>

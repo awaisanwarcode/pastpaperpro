@@ -1,4 +1,4 @@
-import { FiCheckCircle, FiHash, FiLock, FiMail, FiShield } from "react-icons/fi";
+import { FiCheckCircle, FiEye, FiEyeOff, FiHash, FiLock, FiMail, FiShield } from "react-icons/fi";
 import "./forgetPass.css";
 import { useState } from "react";
 import { resetPassword, verifyEmailForPassRecvry } from "../../ApiCalls/api_call";
@@ -16,6 +16,9 @@ export const ForgetPass = () => {
         type: null
     });
     let [otpSent, setOtpsent] = useState(null);
+    let [showPassword, setShowPassword] = useState(false);
+    let [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    let [submitting, setSubmitting] = useState(false);
     const handleChange = (e) => {
         let name = e.target.name;
         let value = e.target.value;
@@ -27,14 +30,18 @@ export const ForgetPass = () => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (submitting) return;
         if (!otpSent) {
-            verifyEmailForPassRecvry(setOtpsent, setMessage, formData.email);
+            setSubmitting(true);
+            verifyEmailForPassRecvry(setOtpsent, setMessage, formData.email)
+                .finally(() => setSubmitting(false));
         } else {
             if (!formData.email || !formData.otp || !formData.password || !formData.confirmPassword) {
                 setMessage({
                     message: "Please fill all the fields.",
                     type: "error"
                 });
+                return;
             }
 
             if (formData.password !== formData.confirmPassword) {
@@ -42,8 +49,11 @@ export const ForgetPass = () => {
                     message: "Password and confirm password should match.",
                     type: "error"
                 });
+                return;
             }
-            resetPassword(setMessage, formData);
+            setSubmitting(true);
+            resetPassword(setMessage, formData)
+                .finally(() => setSubmitting(false));
         }
     }
 
@@ -111,13 +121,21 @@ export const ForgetPass = () => {
                                     <div className="resetInput">
                                         <FiLock />
                                         <input
-                                            type="password"
+                                            type={showPassword ? "text" : "password"}
                                             name="password"
                                             placeholder="Enter new password"
                                             value={formData.password}
                                             onChange={(e) => handleChange(e)}
                                             required
                                         />
+                                        <button
+                                            type="button"
+                                            className="password-toggle"
+                                            onClick={() => setShowPassword((prev) => !prev)}
+                                            title={showPassword ? "Hide password" : "Show password"}
+                                        >
+                                            {showPassword ? <FiEyeOff /> : <FiEye />}
+                                        </button>
                                     </div>
                                 </div>
                                 {/* Confirm Password */}
@@ -126,13 +144,21 @@ export const ForgetPass = () => {
                                     <div className="resetInput">
                                         <FiShield />
                                         <input
-                                            type="password"
+                                            type={showConfirmPassword ? "text" : "password"}
                                             name="confirmPassword"
                                             placeholder="Confirm new password"
                                             value={formData.confirmPassword}
                                             onChange={(e) => handleChange(e)}
                                             required
                                         />
+                                        <button
+                                            type="button"
+                                            className="password-toggle"
+                                            onClick={() => setShowConfirmPassword((prev) => !prev)}
+                                            title={showConfirmPassword ? "Hide password" : "Show password"}
+                                        >
+                                            {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
+                                        </button>
                                     </div>
                                 </div>
                             </>
@@ -149,19 +175,24 @@ export const ForgetPass = () => {
                         <button
                             type="submit"
                             className="resetPasswordBtn"
+                            disabled={submitting}
                         >
                             {
-                                (otpSent)
+                                (submitting)
                                     ?
-                                    <>
-                                        <FiCheckCircle />
-                                        Reset Password
-                                    </>
+                                    <>Please wait...</>
                                     :
-                                    <>
-                                        <FiMail />
-                                        Send OTP
-                                    </>
+                                    (otpSent)
+                                        ?
+                                        <>
+                                            <FiCheckCircle />
+                                            Reset Password
+                                        </>
+                                        :
+                                        <>
+                                            <FiMail />
+                                            Send OTP
+                                        </>
                             }
                         </button>
                     </form>

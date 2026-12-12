@@ -1,6 +1,6 @@
 # 📚 PastPaper Pro
 
-> A full-stack educational platform for discovering, sharing, reviewing, and learning from past papers.
+> A full-stack educational platform for discovering, sharing, and learning from past papers.
 
 🌐 **Live Website:** https://pastpaperpro.kohat.online
 
@@ -26,45 +26,46 @@ This is **Version 1**, with more improvements planned.
 * Email and OTP verification
 * Secure password hashing with Argon2
 * JWT-based authentication
-* Account approval system
 * Student and Contributor roles
-* Free and Premium account types
+* Accounts activate automatically after email verification
+* Only verified accounts can sign in
+* Show / hide password toggle on all password fields
+* Free access to all features
 
 ### 📄 Past Papers
 
-* Upload past papers
+* Upload past papers as one image (one-sided), two images (two-sided), or a single PDF
+* Image uploads up to 10 MB each; PDF uploads up to 20 MB (the size of two images)
 * Cloud-based paper storage
-* Paper preview
+* In-browser image preview and download-only PDF handling
+* Image / PDF indicators on paper cards
 * Paper downloads
 * Filter papers by relevant information
 * Contributor paper management
-* Administrative paper review
-* Paper publishing and rejection workflow
+* Immediate publishing on upload
+* New-paper email notification to the super admin
 
 ### 🤖 AI Integration
 
 * AI-powered question explanations
-* Question analysis from paper images
-* Integration with Groq API
+* Question context from the selected paper
+* Powered by Google Gemini 3.5 Flash-Lite
 * Designed to help students understand difficult questions
 
-### 💳 Premium Features
+### 💳 Free Access
 
-* Premium account system
-* Payment screenshot submission
-* Administrator verification
-* Premium plan expiry management
-* Additional access to premium features
+* All features are free to use
+* Unlimited paper previews and downloads
+* AI-powered question explanations included
 
 ### 👨‍💼 Administration
 
-* Account review and approval
-* Paper review and publishing
-* Paper rejection with reasons
 * Account management
+* Set accounts as verified or unverified (unverified users cannot sign in)
+* Role management (Student, Contributor, Super Admin)
+* Delete uploaded papers
+* Receive new-paper upload notifications
 * Contributor management
-* Account type management
-* User verification management
 
 ### 📧 Communication
 
@@ -72,7 +73,7 @@ This is **Version 1**, with more improvements planned.
 * OTP delivery
 * Account-related notifications
 * Paper submission notifications
-* Paper approval/rejection notifications
+* New-paper notifications to the super admin
 * Feedback/contact emails
 
 ---
@@ -92,7 +93,7 @@ This is **Version 1**, with more improvements planned.
                              │
                              ▼
                     ┌─────────────────┐
-                    │ Admin Approval  │
+                    │ Auto Activated  │
                     └────────┬────────┘
                              │
                   ┌──────────┴──────────┐
@@ -106,16 +107,15 @@ This is **Version 1**, with more improvements planned.
           Search / Preview         Upload Paper
           / Download                    │
                                         ▼
-                                  Admin Review
+                              Published Immediately
                                         │
-                              ┌─────────┴─────────┐
-                              │                   │
-                              ▼                   ▼
-                          Published            Rejected
-                              │
-                              ▼
-                         Students Access
+                          ┌─────────────┴─────────────┐
+                          │                           │
+                          ▼                           ▼
+                   Super Admin Notified         Students Access
 ```
+
+> The super admin can mark an account as **unverified**, which blocks sign-in until the account is verified again.
 
 ---
 
@@ -128,7 +128,7 @@ Students can:
 * Search past papers
 * Filter available papers
 * Preview papers
-* Download papers according to their account type
+* Download papers for free
 * Use available AI-powered learning features
 
 ### Contributor
@@ -136,8 +136,10 @@ Students can:
 Contributors can:
 
 * Upload past papers
+* Upload one or two page images (JPG, JPEG, PNG up to 10 MB each) or a single PDF (up to 20 MB)
 * Manage their contributions
 * Edit submitted papers
+* Papers go live immediately after upload
 * Track their uploaded resources
 * Help expand the academic resource collection
 
@@ -145,11 +147,11 @@ Contributors can:
 
 Administrators can:
 
-* Review user accounts
-* Approve or reject accounts
-* Review uploaded papers
-* Publish or reject papers
-* Manage account types
+* Manage user accounts
+* Set accounts as verified or unverified (unverified users cannot sign in)
+* Manage user roles
+* Delete uploaded papers
+* Receive new-paper email notifications
 * Manage platform resources
 
 ---
@@ -182,7 +184,7 @@ PastPaper Pro follows a typical **MERN full-stack architecture**.
 ┌─────────────────────────────┐
 │      External Services      │
 │                             │
-│ OAuth • Email • Groq API    │
+│ OAuth • Email • Gemini API  │
 └─────────────────────────────┘
 ```
 
@@ -209,23 +211,22 @@ PastPaper Pro follows a typical **MERN full-stack architecture**.
 * 🔒 Argon2
 * 📧 Nodemailer
 * 📦 Multer
+* 🤖 Google Gen AI SDK — Gemini integration
 
 ### External Services
 
 * ☁️ Cloudinary — paper/image storage
 * 🔑 Google OAuth
 * 🔑 GitHub OAuth
-* 🤖 Groq API — AI functionality
+* 🤖 Google Gemini API — AI functionality
 * 📩 SMTP — email communication
 
 ---
 ## 🤖 AI Implementation
 
-One of the major challenges during development was integrating AI with the paper-question workflow.
+The AI assistant is powered by **Google Gemini 3.5 Flash-Lite** through the **Google Gen AI SDK**.
 
-The initial approach involved sending paper images directly to an LLM. However, the available API setup did not support the required workflow as expected.
-
-After researching alternative approaches, the project was integrated with the **Groq API** and a suitable model.
+The backend builds the paper context, forwards the student's question to Gemini, and keeps the API key server-side so it is never exposed to the browser.
 
 The AI functionality is designed to assist students with understanding questions rather than replacing their own learning.
 
@@ -261,18 +262,23 @@ PastPaperPro/
 │   │   ├── Components/
 │   │   ├── Context/
 │   │   ├── Pages/
+│   │   ├── Store/
 │   │   ├── App.jsx
 │   │   └── main.jsx
+│   ├── .env
 │   └── package.json
 │
 ├── Backend/
+│   ├── Config/
 │   ├── Controller/
+│   ├── HelperFuns/
+│   ├── Middlewares/
 │   ├── Models/
-│   ├── Routes/
-│   ├── Middleware/
-│   ├── Utils/
+│   ├── Router/
 │   ├── Templates/
-│   ├── server.js
+│   ├── Utils/
+│   ├── .env
+│   ├── index.js
 │   └── package.json
 │
 ├── .gitignore
@@ -327,36 +333,53 @@ npm install
 
 # ⚙️ Environment Variables
 
-Create a `.env` file inside the backend directory.
+Both the **backend** and **frontend** require their own `.env` file.
 
-Example:
+## Backend `.env` (`Backend/.env`)
+
+Create the file and add the following variables:
 
 ```env
-PORT=3000
+PORT=5000
 
-MONGO_URI=your_mongodb_connection_string
-
-JWT_SECRET=your_jwt_secret
+DB_URL=your_mongodb_connection_string
+JWTKEY=your_jwt_secret
+FRONTEND_URL=http://localhost:5173
+SUPER_ADMIN_ROUTE=/auth/super-Admin
+NODE_ENV=development
 
 CLOUDINARY_CLOUD_NAME=your_cloudinary_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
-SMTP_HOST=your_smtp_host
-SMTP_PORT=your_smtp_port
 SMTP_USER=your_email
-SMTP_PASSWORD=your_email_password
+SMTP_PASS=your_email_app_password
+SUPER_ADMIN_EMAIL=super_admin_email
 
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REDIRECT_URI=http://localhost:5000/google/callback
 
 GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
+GITHUB_REDIRECT_URI=http://localhost:5000/github/callback
 
-GROQ_API_KEY=your_groq_api_key
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
+## Frontend `.env` (`Frontend/.env`)
+
+Create the file inside the `Frontend` directory and add:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+The frontend `.env` is required for the frontend to reach the backend API.
+
 **Do not use the values above as real credentials.**
+
+`SUPER_ADMIN_EMAIL` is the address that receives new-paper upload notifications.
 
 Keep your `.env` file private and add it to `.gitignore`:
 
@@ -421,7 +444,7 @@ Working through these issues provided valuable experience beyond local developme
 
 ### 1. AI Integration
 
-The initial AI approach did not work as expected with the available API setup. Exploring alternatives and integrating Groq provided practical experience with external AI APIs.
+Integrating a multimodal AI model into the paper-question workflow required careful prompt design and server-side key management. The project now uses Google Gemini 3.5 Flash-Lite through the Google Gen AI SDK.
 
 ### 2. Production Deployment
 
@@ -429,7 +452,7 @@ The transition from localhost to production revealed configuration and connectiv
 
 ### 3. Application Architecture
 
-As features increased, authentication, account types, roles, paper review, premium access, and AI functionality required careful separation of responsibilities.
+As features increased, authentication, roles, paper publishing, and AI functionality required careful separation of responsibilities.
 
 ---
 # 📩 Feedback

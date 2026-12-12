@@ -7,7 +7,7 @@ import {
 
 import "./contributions.css";
 import { useEffect, useState } from "react";
-import { delPaper, getContributions } from "../../../../ApiCalls/api_call";
+import { delPaper, downloadThePaper, getContributions } from "../../../../ApiCalls/api_call";
 import { useNavigate } from "react-router-dom";
 
 export const Contributions = ({ setSubPage }) => {
@@ -34,6 +34,9 @@ export const Contributions = ({ setSubPage }) => {
                                         <h3>
                                             {paper.subject}
                                         </h3>
+                                        <span className={`contributionFileBadge ${paper.paperFileType === "pdf" ? "pdf" : "image"}`}>
+                                            {paper.paperFileType === "pdf" ? "PDF" : "Image"}
+                                        </span>
                                     </div>
                                     <div className="paperDetails">
                                         <div>
@@ -56,13 +59,9 @@ export const Contributions = ({ setSubPage }) => {
                                             <span>Paper Type</span>
                                             <p>{paper.type}</p>
                                         </div>
-                                        <div>
-                                            <span>Paper Status</span>
-                                            <p className={`paperStatus ${paper.status}`}>{paper.status}</p>
-                                        </div>
                                     </div>
                                     <div className="paperActions">
-                                        <button title="Preview" onClick={() => window.open(`${paper.paperImage}`, "_blank")}>
+                                        <button title="Preview" onClick={() => paper.paperFileType === "pdf" ? downloadThePaper(paper._id) : window.open(`${paper.paperImages?.[0] || paper.paperImage}`, "_blank")}>
                                             <FiEye />
                                         </button>
                                         <button title="Edit" onClick={() => { navigate(`/contribute?id=${paper._id}`); setSubPage("contributionForm") }}>

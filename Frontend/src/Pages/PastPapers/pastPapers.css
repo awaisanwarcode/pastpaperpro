@@ -359,3 +359,30 @@
   }
 
 }
+
+/* ===================================================
+   FILE TYPE BADGE
+=================================================== */
+.card-header-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paper-file-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  letter-spacing: 0.3px;
+}
+
+.paper-file-badge.image {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.paper-file-badge.pdf {
+  background: #fee2e2;
+  color: #b91c1c;
+}

@@ -210,3 +210,16 @@
         height: 52px;
     }
 }
+
+.resetInput .password-toggle {
+    position: static;
+    right: auto;
+    top: auto;
+    transform: none;
+    flex-shrink: 0;
+    color: #64748b;
+}
+
+.resetInput input {
+    flex: 1;
+}

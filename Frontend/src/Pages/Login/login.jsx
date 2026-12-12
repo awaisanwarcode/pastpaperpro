@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 import "./login.css";
 import { FaGithub, FaGoogle } from "react-icons/fa";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { Navbar } from "../../Components/Navbar/navbar";
 import { Link, useNavigate } from "react-router-dom";
 import { loginCall } from "../../ApiCalls/api_call";
@@ -9,15 +10,26 @@ import { appContext } from "../../Context/context";
 
 export const Login = () => {
     const navigate = useNavigate();
-    let { isLoggedIn, setIsLoggedIn } = useContext(appContext);
+    let { isLoggedIn, setIsLoggedIn, setRole } = useContext(appContext);
     let [fromData, setFormdata] = useState({
         email: "",
         password: ""
     });
-    let [message, setMessage] = useState({
-        message: null,
-        type: null
+    let [message, setMessage] = useState(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("error") === "unverified") {
+            return {
+                message: "Your account is not verified. Please contact the administrator.",
+                type: "error"
+            };
+        }
+        return {
+            message: null,
+            type: null
+        };
     });
+    const [showPassword, setShowPassword] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
     const handleChange = (e) => {
         let name = e.target.name;
         let value = e.target.value;
@@ -28,7 +40,10 @@ export const Login = () => {
     }
     const handleSubmit = (e) => {
         e.preventDefault();
-        loginCall(fromData, setMessage, navigate, setIsLoggedIn);
+        if (submitting) return;
+        setSubmitting(true);
+        loginCall(fromData, setMessage, navigate, setIsLoggedIn, setRole)
+            .finally(() => setSubmitting(false));
         setFormdata({
             email: "",
             password: ""
@@ -63,14 +78,24 @@ export const Login = () => {
                         </div>
                         <div className="input-group">
                             <label>Password</label>
-                            <input
-                                value={fromData.password}
-                                name="password"
-                                onChange={(e) => handleChange(e)}
-                                required
-                                type="password"
-                                placeholder="Enter your password"
-                            />
+                            <div className="password-input">
+                                <input
+                                    value={fromData.password}
+                                    name="password"
+                                    onChange={(e) => handleChange(e)}
+                                    required
+                                    type={showPassword ? "text" : "password"}
+                                    placeholder="Enter your password"
+                                />
+                                <button
+                                    type="button"
+                                    className="password-toggle"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    title={showPassword ? "Hide password" : "Show password"}
+                                >
+                                    {showPassword ? <FiEyeOff /> : <FiEye />}
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <p className="forgot-password">
@@ -86,8 +111,8 @@ export const Login = () => {
                                 :
                                 <></>
                         }
-                        <button className="login-btn">
-                            Login
+                        <button className="login-btn" disabled={submitting}>
+                            {submitting ? "Logging in..." : "Login"}
                         </button>
                     </form>
                     <div className="divider">

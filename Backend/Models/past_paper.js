@@ -1,4 +1,4 @@
-import mongoose, { Model } from "mongoose";
+import mongoose from "mongoose";
 
 const past_paper_schemea = mongoose.Schema({
     subject: { type: String, required: true },
@@ -7,13 +7,15 @@ const past_paper_schemea = mongoose.Schema({
     semester: { type: String, required: true },
     year: { type: String, required: true },
     type: { type: String, required: true },
-    paperImage: { type: String, required: true },
-    paper_public_id: { type: String, required: true },
+    paperImage: { type: String },
+    paper_public_id: { type: String },
+    paperImages: { type: [String], default: [] },
+    paper_public_ids: { type: [String], default: [] },
+    paperFileType: { type: String, enum: ["image", "pdf"], default: "image" },
     agreement: { type: Boolean, required: true },
     contributor: { type: String, required: true },
     contributor_id: { type: String, required: true },
-    teacher: { type: String, required: true },
-    status: { type: String, enum: ["published", "rejected", "pending"], default: "pending", required: true }
+    teacher: { type: String, required: true }
 });
 
 

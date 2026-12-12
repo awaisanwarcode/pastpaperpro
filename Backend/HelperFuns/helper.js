@@ -1,7 +1,6 @@
 import JWT from "jsonwebtoken";
 import cloudinary from "../Config/cloudinary.js";
 import streamifier from "streamifier";
-import axios from "axios";
 
 const JWTKey = process.env.JWTKEY;
 
@@ -24,68 +23,10 @@ export const decodeToken = (token) => {
     }
 }
 
-// ==================================
-// Premium Account Creation Handling
-// ==================================
-export const Create_Premium_Account = async (req, res, collection, tempCollData, hashPass) => {
-    try {
-
-        let {
-            name,
-            email,
-            password,
-            confirmPassword
-        } = req.body;
-
-        if (req.file) {
-            const stream = cloudinary.uploader.upload_stream({
-                folder: "paymentScreenShots"
-            }, async (error, result) => {
-                if (error) {
-                    console.log("Error uploading image to Cloudinary:", error);
-                    return res.json({
-                        success: false,
-                        message: "Error uploading image."
-                    });
-                }
-
-                let expiry = new Date();
-                expiry.setFullYear(expiry.getFullYear() + 1);
-
-                let inserted_user = await collection.create({
-                    name,
-                    email,
-                    password: hashPass,
-                    accountType: tempCollData.accountType,
-                    role: tempCollData.role,
-                    paymentProofPublic_id: (result.public_id) ? result.public_id : null,
-                    paymentProofUrl: (result.secure_url) ? result.secure_url : null,
-                    contributions: tempCollData.role === "student" ? null : [],
-                    previews: "unlimited",
-                    planExpiry: expiry
-                });
-
-
-                // ==========================================
-                // Calling final response sending funcation
-                // ==========================================
-                await Send_Success_Res(name, email, inserted_user._id, tempCollData.role, tempCollData.accountType, tempCollData, res);
-
-            });
-
-            streamifier.createReadStream(req.file.buffer).pipe(stream);
-
-        }
-    } catch (error) {
-        console.log("Error is in the 'Create_Premium_Account' controller that is : ", error);
-        return res.json({ success: false, message: "something went wrong, try again." });
-    }
-}
-
 // ===============================
 // Send Success Response
 // ===============================
-export const Send_Success_Res = async (name, email, id, role, accountType, tempCollection, res) => {
+export const Send_Success_Res = async (name, email, id, role, tempCollection, res) => {
     try {
         await tempCollection.deleteOne({ email, name });
 
@@ -94,7 +35,6 @@ export const Send_Success_Res = async (name, email, id, role, accountType, tempC
             email,
             role,
             id,
-            accountType,
         });
 
         res.cookie("token", token, {
@@ -105,20 +45,21 @@ export const Send_Success_Res = async (name, email, id, role, accountType, tempC
             maxAge: 60 * 60 * 1000
         });
 
-        return res.json({ success: true, message: "Account submitted successfully. It is now under review." });
+        return res.json({ success: true, message: "Account created successfully.", role });
     } catch (error) {
         return res.json({ success: false, message: "something went wrong, try again." });
     }
 }
 
 // ===============================
-// Image uploading
+// File uploading (images / PDF)
 // ===============================
-export const uploadImage = (req, folder) => {
+export const uploadBuffer = (buffer, folder) => {
     return new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
             {
-                folder: folder
+                folder: folder,
+                resource_type: "auto"
             },
             (error, result) => {
                 if (error) {
@@ -127,6 +68,6 @@ export const uploadImage = (req, folder) => {
                 resolve(result);
             }
         );
-        streamifier.createReadStream(req.file.buffer).pipe(stream);
+        streamifier.createReadStream(buffer).pipe(stream);
     });
 };

@@ -1,6 +1,6 @@
 import "./regGuide.css";
 import { Navbar } from "../Navbar/navbar";
-import { FiArrowLeft, FiBookOpen, FiStar, FiUploadCloud, FiUsers, FiGitPullRequest } from "react-icons/fi";
+import { FiArrowLeft, FiBookOpen, FiUploadCloud, FiGitPullRequest } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 export const RegGuide = () => {
     const navigate = useNavigate();
@@ -13,7 +13,7 @@ export const RegGuide = () => {
                         <h1>Registration Guide</h1>
                         <p>
                             Everything you need to know before creating your PastPapers Pro account,
-                            including roles, account types, and how the platform works.
+                            including roles and how the platform works.
                         </p>
                     </div>
                     <div className="regGuideGrid">
@@ -28,7 +28,7 @@ export const RegGuide = () => {
                                 <li>Browse past papers.</li>
                                 <li>Search by subject or department.</li>
                                 <li>Preview papers before downloading.</li>
-                                <li>Download papers based on your account type.</li>
+                                <li>Download papers for free.</li>
                             </ul>
                         </div>
                         <div className="roleBox">
@@ -40,36 +40,11 @@ export const RegGuide = () => {
                             </p>
                             <ul>
                                 <li>Upload new past papers.</li>
+                                <li>Upload 1 image (one-sided), 2 images (two-sided), or a single PDF.</li>
+                                <li>Images can be up to 10 MB each; a PDF can be up to 20 MB.</li>
                                 <li>Edit your uploaded papers.</li>
                                 <li>Manage your contributions.</li>
                                 <li>Support the student community.</li>
-                            </ul>
-                        </div>
-                        <div className="accountTypeBox">
-                            <FiUsers className="regGuideIcon" />
-                            <h2>Free Account</h2>
-                            <p>
-                                Perfect for getting started with the platform.
-                            </p>
-                            <ul>
-                                <li>Download up to 10 papers.</li>
-                                <li>Access standard features.</li>
-                                <li>No AI-powered explanations.</li>
-                                <li>Can upgrade anytime.</li>
-                            </ul>
-                        </div>
-                        <div className="accountTypeBox">
-                            <FiStar className="regGuideIcon" />
-                            <h2>Premium Account</h2>
-                            <p>
-                                Unlock every premium feature for the best
-                                learning experience.
-                            </p>
-                            <ul>
-                                <li>Unlimited paper downloads.</li>
-                                <li>AI-powered question explanations.</li>
-                                <li>Priority access to premium features.</li>
-                                <li>Best experience for serious learners.</li>
                             </ul>
                         </div>
                     </div>
@@ -80,13 +55,15 @@ export const RegGuide = () => {
                             Here's how PastPapers Pro works from registration to accessing and contributing quality study resources.
                         </p>
                         <ul>
-                            <li>Create an account and select your <strong>Role</strong> and <strong>Account Type</strong>.</li>
-                            <li>Verify your email address.</li>
-                            <li>All account registrations are reviewed by the administration before access to the platform is granted.</li>
+                            <li>Create an account and select your <strong>Role</strong> (Student or Contributor).</li>
+                            <li>Verify your email address with the OTP sent to your inbox.</li>
+                            <li>Your account is activated automatically as soon as your email is verified.</li>
+                            <li>Only verified accounts can sign in; the super admin can mark an account unverified, which blocks access until it is verified again.</li>
                             <li>Contributors can upload, edit, and manage their past papers after signing in.</li>
-                            <li>Every uploaded paper is reviewed by the administration before being published.</li>
-                            <li>Once approved, papers become available for students to browse, filter, preview, and download.</li>
-                            <li>Verified Premium users can unlock AI-powered explanations and unlimited downloads.</li>
+                            <li>Papers can be uploaded as JPG, JPEG, or PNG images (one or two images) or as a single PDF.</li>
+                            <li>Uploaded papers are published immediately and become available for students to browse, filter, preview, and download.</li>
+                            <li>The super admin is notified by email whenever a new paper is uploaded.</li>
+                            <li>All verified users can access AI-powered explanations and unlimited downloads for free.</li>
                         </ul>
                     </div>
                     <div className="roleBottom">

@@ -3,22 +3,19 @@ import argon2 from "argon2";
 import { Temp_Users, Users } from "../Models/users.js";
 import { sendEmail } from "../Utils/sendEmail.js";
 import { emailVerificationTemp } from "../Templates/emailVerificationtmp.js";
-import { Create_Premium_Account, decodeToken, generateToken, Send_Success_Res, uploadImage } from "../HelperFuns/helper.js";
+import { decodeToken, generateToken, Send_Success_Res, uploadBuffer } from "../HelperFuns/helper.js";
+import { MAX_IMAGE_SIZE_MB } from "../Config/multer.js";
 import cloudinary from "../Config/cloudinary.js";
-import streamifier from "streamifier";
 import { Past_paper_model } from "../Models/past_paper.js";
 import { google } from "../Config/google.js";
 import { decodeIdToken, generateCodeVerifier, generateState } from "arctic";
 import { github } from "../Config/github.js";
 import { resetPasswordTemplate } from "../Templates/forgetPassTemp.js";
 import { ResetPassModel } from "../Models/resetPass.js";
-import Groq from "groq-sdk"
+import { GoogleGenAI } from "@google/genai";
 import { changeAccountTypeEmail } from "../Templates/accountChange.js";
-import { paperRejectionTemp } from "../Templates/paperRejection.js";
-import { accountRequestRejectionEmail } from "../Templates/accountRequestRejection.js";
 import { contactUsEmail } from "../Templates/contactUsEmail.js";
-import { accountCreationSuccessEmail } from "../Templates/accountCreationSuccessEmail.js";
-import { paperPublishedEmail } from "../Templates/paperPublishedEmail.js";
+import { newPaperUploadEmail } from "../Templates/newPaperUploadEmail.js";
 
 import dns from "dns";
 import { accountDeletionTemp } from "../Templates/accountDeletionTemp.js";
@@ -38,11 +35,70 @@ const connectDb = async () => {
 
 connectDb();
 
+// =====================
+// Paper file helpers
+// =====================
+const getPaperFileUrls = (paper) => {
+    const files = paper?.paperImages?.length
+        ? paper.paperImages
+        : (paper?.paperImage ? [paper.paperImage] : []);
+    return files.filter(Boolean);
+};
+
+const getPaperFileIds = (paper) => {
+    const ids = paper?.paper_public_ids?.length
+        ? paper.paper_public_ids
+        : (paper?.paper_public_id ? [paper.paper_public_id] : []);
+    return ids.filter(Boolean);
+};
+
+const validatePaperFiles = (files) => {
+    if (!files || files.length === 0) {
+        return { ok: false, message: "Upload the paper file." };
+    }
+
+    const isPdf = (file) => file.mimetype === "application/pdf";
+    const isImage = (file) => ["image/png", "image/jpeg", "image/jpg"].includes(file.mimetype);
+    const pdfs = files.filter(isPdf);
+    const images = files.filter(isImage);
+
+    if (images.length + pdfs.length !== files.length) {
+        return { ok: false, message: "Only JPG, JPEG, PNG or PDF files are allowed." };
+    }
+
+    if (pdfs.length > 0) {
+        if (files.length !== 1) {
+            return { ok: false, message: "Upload either a single PDF or up to 2 images." };
+        }
+        return { ok: true, fileType: "pdf" };
+    }
+
+    if (images.length > 2) {
+        return { ok: false, message: "You can upload up to 2 images." };
+    }
+
+    const maxImageBytes = MAX_IMAGE_SIZE_MB * 1024 * 1024;
+    if (images.some((file) => file.size > maxImageBytes)) {
+        return { ok: false, message: `Each image must be ${MAX_IMAGE_SIZE_MB} MB or less.` };
+    }
+
+    return { ok: true, fileType: "image" };
+};
+
+const uploadPaperFiles = (files) => {
+    return Promise.all(files.map((file) => uploadBuffer(file.buffer, "paper_files")));
+};
+
+const destroyPaperFiles = async (paper) => {
+    const ids = getPaperFileIds(paper);
+    await Promise.all(ids.map((id) => cloudinary.uploader.destroy(id).catch(() => null)));
+};
+
 // ============================
 // AI SET UP
 // ============================
-const client = new Groq({
-    apiKey: process.env.GROQ_API_KEY
+const ai = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY
 });
 
 // ======================
@@ -56,11 +112,10 @@ export const registerUser = async (req, res) => {
             password,
             confirmPassword,
             role,
-            accountType,
         } = req.body;
 
-        if (!name || !email || !password || !confirmPassword || !role || !accountType) {
-            console.log(name, email, password, confirmPassword, role, accountType);
+        if (!name || !email || !password || !confirmPassword || !role) {
+            console.log(name, email, password, confirmPassword, role);
             return res.json({
                 success: false,
                 message: "Fill all the fields."
@@ -119,7 +174,6 @@ export const registerUser = async (req, res) => {
             name,
             email,
             password: hashPass,
-            accountType,
             role,
             otp
         });
@@ -151,11 +205,10 @@ export const verifyUserEmail = async (req, res) => {
             password,
             confirmPassword,
             role,
-            accountType,
             otp
         } = req.body;
 
-        if (!name || !email || !password || !confirmPassword || !role || !accountType) {
+        if (!name || !email || !password || !confirmPassword || !role) {
             return res.json({ success: false, message: "Fill all the fields." });
         }
 
@@ -178,29 +231,18 @@ export const verifyUserEmail = async (req, res) => {
 
         if (tempUser.otp === otp) {
 
-            if (tempUser.accountType === "premium") {
-
-                // ===============================================
-                // USER CREATION IN DB WITH PREMIUM ACCOUNT TYPE 
-                // ===============================================
-                await Create_Premium_Account(req, res, Users, tempUser, hashPass);
-
-            } else {
-
-                // ===============================================
-                // USER CREATION IN DB WITH FREE ACCOUNT TYPE 
-                // ===============================================
-
-                let inserted_user = await Users.create({
-                    name,
-                    email,
-                    password: hashPass,
-                    accountType: tempUser.accountType,
-                    role: tempUser.role,
-                    contributions: tempUser.role === "student" ? null : [],
-                });
-                await Send_Success_Res(name, email, inserted_user._id, tempUser.role, tempUser.accountType, Temp_Users, res);
-            }
+            // =========================
+            // USER CREATION IN DB
+            // =========================
+            let inserted_user = await Users.create({
+                name,
+                email,
+                password: hashPass,
+                role: tempUser.role,
+                accountVerified: "verified",
+                contributions: tempUser.role === "student" ? null : [],
+            });
+            await Send_Success_Res(name, email, inserted_user._id, tempUser.role, Temp_Users, res);
 
         } else {
 
@@ -235,7 +277,11 @@ export const login = async (req, res) => {
             return res.json({ success: false, message: "Invalid credentials" });
         }
 
-        const token = generateToken({ name: user.name, email, id: user._id, role: user.role, accountType: user.accountType });
+        if (user.accountVerified !== "verified") {
+            return res.json({ success: false, message: "Your account is not verified. Please contact the administrator." });
+        }
+
+        const token = generateToken({ name: user.name, email, id: user._id, role: user.role });
 
         res.cookie("token", token, {
             httpOnly: true,
@@ -245,7 +291,7 @@ export const login = async (req, res) => {
             maxAge: 60 * 60 * 1000
         });
 
-        res.json({ success: true, url: (user.role === "superadmin") ? `${process.env.SUPER_ADMIN_ROUTE}` : null });
+        res.json({ success: true, url: (user.role === "superadmin") ? `${process.env.SUPER_ADMIN_ROUTE}` : null, role: user.role });
 
     } catch (error) {
         console.log("Error = ", error);
@@ -256,7 +302,7 @@ export const login = async (req, res) => {
 // ========================
 // Is User Logged In
 // ========================
-export const isUserLoggedIn = (req, res) => {
+export const isUserLoggedIn = async (req, res) => {
     try {
         let user = req.user;
         if (!user) {
@@ -264,8 +310,10 @@ export const isUserLoggedIn = (req, res) => {
                 success: false
             });
         }
+        let account = await Users.findById(user.id).select("role");
         return res.json({
-            success: true
+            success: true,
+            role: account ? account.role : user.role
         });
     } catch (error) {
         console.log("Error = ", error);
@@ -279,7 +327,12 @@ export const isUserLoggedIn = (req, res) => {
 // Logout User
 // =====================
 export const logOut = (req, res) => {
-    res.clearCookie("token");
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        path: "/"
+    });
     res.json({ success: true });
 }
 
@@ -299,8 +352,10 @@ export const uploadPaper = async (req, res) => {
 
         const contributor_id = contributor._id.toString();
 
-        if (!req.file) {
-            return res.json({ success: false, message: "Upload the paper picture." });
+        const files = req.files || [];
+        const validation = validatePaperFiles(files);
+        if (!validation.ok) {
+            return res.json({ success: false, message: validation.message });
         }
 
         let {
@@ -315,13 +370,13 @@ export const uploadPaper = async (req, res) => {
         } = req.body;
 
         if (
-            !subject,
-            !code,
-            !discipline,
-            !semester,
-            !year,
-            !type,
-            !agreement,
+            !subject ||
+            !code ||
+            !discipline ||
+            !semester ||
+            !year ||
+            !type ||
+            !agreement ||
             !teacher
         ) {
             return res.json({ success: false, message: "Fill all the fields." });
@@ -332,39 +387,46 @@ export const uploadPaper = async (req, res) => {
             return res.json({ success: false, message: "Paper already uploaded" });
         }
 
-        const stream = cloudinary.uploader.upload_stream({
-            folder: "paper_images"
-        }, async (error, result) => {
-            if (error) {
+        const uploaded = await uploadPaperFiles(files);
+        const paperImages = uploaded.map((file) => file.secure_url);
+        const paper_public_ids = uploaded.map((file) => file.public_id);
 
-                console.log("Error uploading image to Cloudinary:", error);
-
-                return res.json({
-                    success: false,
-                    message: "Error uploading image."
-                });
-            }
-            const paper = await Past_paper_model.create({
-                code,
-                subject,
-                discipline,
-                semester,
-                year,
-                type,
-                paperImage: result.secure_url,
-                paper_public_id: result.public_id,
-                agreement,
-                contributor: contributor.name,
-                contributor_id,
-                teacher
-            });
-            contributor?.contributions?.push(paper._id.toString());
-            await contributor.save();
-            res.json({ success: true, message: "Paper uploaded successfully. It is now under review." })
+        const createdPaper = await Past_paper_model.create({
+            code,
+            subject,
+            discipline,
+            semester,
+            year,
+            type,
+            paperImage: paperImages[0],
+            paper_public_id: paper_public_ids[0],
+            paperImages,
+            paper_public_ids,
+            paperFileType: validation.fileType,
+            agreement,
+            contributor: contributor.name,
+            contributor_id,
+            teacher
         });
 
-        streamifier.createReadStream(req.file.buffer).pipe(stream);
+        contributor?.contributions?.push(createdPaper._id.toString());
+        await contributor.save();
+
+        try {
+            if (process.env.SUPER_ADMIN_EMAIL) {
+                await sendEmail({
+                    to: process.env.SUPER_ADMIN_EMAIL,
+                    subject: "New Paper Uploaded",
+                    html: newPaperUploadEmail(createdPaper)
+                });
+            }
+        } catch (emailErr) {
+            console.log("New paper notification failed:", emailErr);
+        }
+
+        res.json({ success: true, message: "Paper uploaded successfully." })
     } catch (err) {
+        console.log(err);
         res.json({ success: false, message: "something went wrong." });
     }
 }
@@ -401,7 +463,7 @@ export const verifyContributorAccess = async (req, res) => {
 // =====================
 export const getPastpapers = async (req, res) => {
     try {
-        let past_papers = await Past_paper_model.find({ status: "published" });
+        let past_papers = await Past_paper_model.find({});
         res.json({ success: true, data: past_papers });
     } catch (error) {
         console.log(error);
@@ -435,21 +497,7 @@ export const getPaper = async (req, res) => {
         if (user.accountVerified !== "verified") {
             return res.json({
                 success: false,
-                message:
-                    user.accountVerified === "pending"
-                        ? "Please wait for your account to be verified."
-                        : "Only verified users can preview papers."
-            });
-        }
-
-        if (
-            user.accountType === "free" &&
-            Number(user.previews) + 1 > 10
-        ) {
-            return res.json({
-                success: false,
-                message:
-                    "Upgrade to a verified Premium account to preview unlimited papers."
+                message: "Only verified users can preview papers."
             });
         }
 
@@ -462,50 +510,14 @@ export const getPaper = async (req, res) => {
             });
         }
 
-        if (
-            user.accountType === "premium" &&
-            user.planExpiry &&
-            new Date() > new Date(user.planExpiry)
-        ) {
-            return res.json({
-                success: false,
-                message:
-                    "Your premium plan has expired. Please renew your premium plan to continue viewing papers."
-            });
-        }
-
-        if (
-            user.role === "contributor" &&
-            user.contributions?.includes(paper._id.toString())
-        ) {
-            return res.json({
-                success: true,
-                img: paper.paperImage
-            });
-        }
-
-        if (user.previews === "unlimited") {
-            return res.json({
-                success: true,
-                img: paper.paperImage
-            });
-        }
-
-        if (user.previewedPapers?.includes(paper._id.toString())) {
-            return res.json({
-                success: true,
-                img: paper.paperImage
-            });
-        }
-
-        user.previewedPapers?.push(paper._id.toString());
-        user.previews = Number(user.previews) + 1;
-
-        await user.save();
+        const fileType = paper.paperFileType || "image";
+        const imgs = fileType === "pdf" ? [] : getPaperFileUrls(paper);
 
         return res.json({
             success: true,
-            img: paper.paperImage
+            img: imgs[0] || null,
+            imgs,
+            fileType
         });
 
     } catch (error) {
@@ -599,7 +611,14 @@ export const googleCallback = async (req, res) => {
     if (!user) {
         return res.redirect(`${process.env.FRONTEND_URL}/auth/register?name=${name}&email=${email}`);
     }
-    const authToken = generateToken({ name: user.name, email, id: user._id, role: user.role, accountType: user.accountType });
+
+    if (user.accountVerified !== "verified") {
+        res.clearCookie("google_state");
+        res.clearCookie("google_code_verifier");
+        return res.redirect(`${process.env.FRONTEND_URL}/auth/login?error=unverified`);
+    }
+
+    const authToken = generateToken({ name: user.name, email, id: user._id, role: user.role });
     res.clearCookie("google_state");
     res.clearCookie("google_code_verifier");
 
@@ -704,7 +723,12 @@ export const githubCallback = async (req, res) => {
         return res.redirect(`${process.env.FRONTEND_URL}/auth/register?name=${name}&email=${email}`);
     }
 
-    const authToken = generateToken({ name: user.name, email, id: user._id, role: user.role, accountType: user.accountType });
+    if (user.accountVerified !== "verified") {
+        res.clearCookie("github_state");
+        return res.redirect(`${process.env.FRONTEND_URL}/auth/login?error=unverified`);
+    }
+
+    const authToken = generateToken({ name: user.name, email, id: user._id, role: user.role });
 
     res.clearCookie("github_state");
 
@@ -898,7 +922,9 @@ export const delContribution = async (req, res) => {
 
         let paper = await Past_paper_model.findById(paper_id);
 
-        await cloudinary.uploader.destroy(paper.paper_public_id);
+        if (paper) {
+            await destroyPaperFiles(paper);
+        }
 
         await Past_paper_model.deleteOne({ _id: paper_id });
         const contributor = await Users.findById(contributor_id);
@@ -962,30 +988,33 @@ export const saveEditedPaper = async (req, res) => {
 
         let entitiesChanged = JSON.parse(req.body.entitiesChanged);
 
-        let paper_public_id;
-        let paperImage;
         let paper = await Past_paper_model.findById(req.body.id);
-        if (entitiesChanged.includes("paperImage") && !req.file) {
-            return res.json({ success: false, message: "Upload the paper picture." });
+        if (!paper) {
+            return res.json({ success: false, message: "Paper doesn't exist." });
         }
 
-        if (entitiesChanged.includes("paperImage") && req.file) {
-            await cloudinary.uploader.destroy(paper.paper_public_id);
+        if (entitiesChanged.includes("paperImage")) {
+            const files = req.files || [];
+            const validation = validatePaperFiles(files);
+            if (!validation.ok) {
+                return res.json({ success: false, message: validation.message });
+            }
 
-            let result = await uploadImage(req, "past-papers");
-            paper_public_id = result.public_id;
-            paperImage = result.url
+            await destroyPaperFiles(paper);
+
+            const uploaded = await uploadPaperFiles(files);
+            paper.paperImages = uploaded.map((file) => file.secure_url);
+            paper.paper_public_ids = uploaded.map((file) => file.public_id);
+            paper.paperImage = paper.paperImages[0];
+            paper.paper_public_id = paper.paper_public_ids[0];
+            paper.paperFileType = validation.fileType;
         }
 
-        entitiesChanged.map((e, i) => {
-            if (e === "paperImage") {
-                paper["paperImage"] = paperImage
-                paper["paper_public_id"] = paper_public_id
-            } else {
+        entitiesChanged.forEach((e) => {
+            if (e !== "paperImage") {
                 paper[e] = req.body[e];
             }
         });
-        paper.status = "pending";
         await paper.save();
         res.json({ success: true });
     } catch (err) {
@@ -1024,8 +1053,6 @@ export const filteredPapers = async (req, res) => {
         if (type) {
             query.type = type;
         }
-
-        query.status = "published";
 
         const past_papers = await Past_paper_model.find(query);
 
@@ -1069,7 +1096,7 @@ export const paperDownload = async (req, res) => {
         }
 
         const user = await Users.findById(req.user.id)
-            .select("accountType accountVerified planExpiry");
+            .select("accountVerified");
 
         if (!user) {
             return res.json({
@@ -1081,26 +1108,12 @@ export const paperDownload = async (req, res) => {
         if (user.accountVerified !== "verified") {
             return res.json({
                 success: false,
-                message: "Your account is awaiting approval. Please wait for administrator approval."
-            });
-        }
-
-        if (user.accountType !== "premium") {
-            return res.json({
-                success: false,
-                message: "Upgrade to a verified Premium account to download papers."
-            });
-        }
-
-        if (user.planExpiry && new Date() > new Date(user.planExpiry)) {
-            return res.json({
-                success: false,
-                message: "Your premium plan has expired."
+                message: "Your account is not verified. Please contact support."
             });
         }
 
         const paper = await Past_paper_model.findById(paperId)
-            .select("paperImage");
+            .select("paperImage paperImages paperFileType");
 
         if (!paper) {
             return res.json({
@@ -1109,14 +1122,23 @@ export const paperDownload = async (req, res) => {
             });
         }
 
-        const downloadUrl = paper.paperImage.replace(
-            "/upload/",
-            "/upload/fl_attachment/"
+        const fileType = paper.paperFileType || "image";
+        const urls = getPaperFileUrls(paper).map((url) =>
+            url.replace("/upload/", "/upload/fl_attachment/")
         );
+
+        if (urls.length === 0) {
+            return res.json({
+                success: false,
+                message: "Paper file not found."
+            });
+        }
 
         return res.json({
             success: true,
-            url: downloadUrl
+            url: urls[0],
+            urls,
+            fileType
         });
 
     } catch (error) {
@@ -1139,23 +1161,11 @@ export const verifyAccessToAI = async (req, res) => {
                 message: "Please login first."
             });
         } else {
-            let user = await Users.findById(req.user.id).select("accountType planExpiry");
+            let user = await Users.findById(req.user.id);
             if (!user) {
                 return res.json({
                     success: false,
                     message: "User not found."
-                });
-            }
-            if (user.accountType !== "premium") {
-                return res.json({
-                    success: false,
-                    message: "Upgrade to a verified Premium account to access AI features."
-                });
-            }
-            if (user.planExpiry && new Date() > new Date(user.planExpiry)) {
-                return res.json({
-                    success: false,
-                    message: "Your premium plan has expired."
                 });
             }
             res.json({
@@ -1179,26 +1189,12 @@ export const getAIResponse = async (req, res) => {
             res.json({ success: false, message: "Please login first." });
         }
 
-        let user = await Users.findById(req.user.id).select("accountType planExpiry");
+        let user = await Users.findById(req.user.id);
 
         if (!user) {
             return res.json({
                 success: false,
                 message: "User not found."
-            });
-        }
-
-        if (user.accountType !== "premium") {
-            return res.json({
-                success: false,
-                message: "Upgrade to a verified Premium account to access AI features."
-            });
-        }
-
-        if (user.planExpiry && new Date() > new Date(user.planExpiry)) {
-            return res.json({
-                success: false,
-                message: "Your premium plan has expired."
             });
         }
 
@@ -1215,13 +1211,14 @@ export const getAIResponse = async (req, res) => {
         }
 
         let paperSubject = paper.subject;
-        const chatResponse = await client.chat.completions.create({
-            model: "llama-3.3-70b-versatile",
-
-            messages: [
-                {
-                    role: "system",
-                    content: `You are an expert tutor for university past papers.
+        const chatResponse = await ai.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+            contents: `Paper Subject: ${paperSubject}
+                    Question:
+                    ${message}
+                    Please explain this question step by step in a way that helps the student understand the concept.`,
+            config: {
+                systemInstruction: `You are an expert tutor for university past papers.
 
                             Your goal is NOT to simply give the answer.
 
@@ -1235,21 +1232,18 @@ export const getAIResponse = async (req, res) => {
                             - Never hallucinate missing information.
                             - Format mathematical expressions clearly.
                             - Encourage learning instead of memorization.`
-                },
-
-                {
-                    role: "user",
-                    content: `Paper Subject: ${paperSubject}
-                    Question:
-                    ${message}
-                    Please explain this question step by step in a way that helps the student understand the concept.`
-                }
-            ]
+            }
         });
+
+        const aiReply = chatResponse.text;
+
+        if (!aiReply) {
+            return res.json({ success: false, message: "AI could not generate a response. Please try again." });
+        }
 
         res.json({
             success: true,
-            AiRes: chatResponse.choices[0].message.content
+            AiRes: aiReply
         });
 
     } catch (error) {
@@ -1283,16 +1277,13 @@ export const getAccountDetails = async (req, res) => {
 // =========================================
 export const verifyEmailToChangeAccount = async (req, res) => {
     try {
-        let {
-            newRole,
-            newAccountType,
-        } = req.body.formData;
+        let { newRole } = req.body.formData;
 
         if (!req.user) {
             return res.json({ success: false, message: "Invalid attempt, please login first." });
         }
 
-        if (!newRole, !newAccountType) {
+        if (!newRole) {
             return res.json({ success: false, message: "Fill the required fields." });
         }
 
@@ -1302,8 +1293,8 @@ export const verifyEmailToChangeAccount = async (req, res) => {
             return res.json({ success: false, message: "User not found." });
         }
 
-        if (user.accountType === newAccountType && user.role === newRole) {
-            return res.json({ success: false, message: "You already have this account type and role." })
+        if (user.role === newRole) {
+            return res.json({ success: false, message: "You already have this role." })
         }
 
         let OTP = Math.floor(100000 + Math.random() * 999999);
@@ -1311,7 +1302,7 @@ export const verifyEmailToChangeAccount = async (req, res) => {
         await sendEmail({
             to: user.email,
             subject: "Change Account",
-            html: changeAccountTypeEmail(user.name, OTP, newRole, newAccountType)
+            html: changeAccountTypeEmail(user.name, OTP, newRole)
         });
 
         let OTPToken = generateToken({ OTP });
@@ -1337,7 +1328,6 @@ export const ChangeAccountTypeCont = async (req, res) => {
     try {
         const {
             newRole,
-            newAccountType,
             OTP
         } = req.body;
 
@@ -1348,7 +1338,7 @@ export const ChangeAccountTypeCont = async (req, res) => {
             });
         }
 
-        if (!newRole || !newAccountType || !OTP) {
+        if (!newRole || !OTP) {
             return res.json({
                 success: false,
                 message: "Fill all required fields."
@@ -1361,13 +1351,6 @@ export const ChangeAccountTypeCont = async (req, res) => {
             return res.json({
                 success: false,
                 message: "User not found."
-            });
-        }
-
-        if (newAccountType === "premium" && user.accountType === "free" && !req.file) {
-            return res.json({
-                success: false,
-                message: "Upload payment proof."
             });
         }
 
@@ -1387,50 +1370,23 @@ export const ChangeAccountTypeCont = async (req, res) => {
             });
         }
 
-        if (
-            user.role === newRole &&
-            user.accountType === newAccountType
-        ) {
+        if (user.role === newRole) {
             return res.json({
                 success: false,
                 message: "No changes detected."
             });
         }
 
-        if (user.role !== newRole) {
-            user.role = newRole;
-            if (newRole === "contributor") {
-                user.contributions = [];
-            } else {
-                user.contributions = null;
-            }
+        user.role = newRole;
+        if (newRole === "contributor") {
+            user.contributions = [];
+        } else {
+            user.contributions = null;
         }
 
-        if (user.accountType !== newAccountType) {
-            if (newAccountType === "premium") {
-                const imageRes = await uploadImage(req, "Payment Proof");
-                user.accountType = "premium";
-                user.previews = "unlimited";
-                let expiry = new Date();
-                expiry.setFullYear(expiry.getFullYear() + 1);
-                user.planExpiry = expiry;
-                user.paymentProofPublic_id = imageRes.public_id;
-                user.paymentProofUrl = imageRes.secure_url;
-            } else {
-                if (user.paymentProofPublic_id) {
-                    await cloudinary.uploader.destroy(user.paymentProofPublic_id);
-                }
-                user.accountType = "free";
-                user.previews = "0";
-                user.paymentProofPublic_id = null;
-                user.paymentProofUrl = null;
-                user.planExpiry = null;
-            }
-        }
-        user.accountVerified = "pending";
         await user.save();
 
-        const token = generateToken({ name: user.name, email: user.email, id: user._id, role: user.role, accountType: user.accountType });
+        const token = generateToken({ name: user.name, email: user.email, id: user._id, role: user.role });
 
         res.cookie("token", token, {
             httpOnly: true,
@@ -1444,7 +1400,8 @@ export const ChangeAccountTypeCont = async (req, res) => {
 
         return res.json({
             success: true,
-            message: "Account updated successfully. Now, its under review."
+            message: "Account updated successfully.",
+            role: user.role
         });
     }
     catch (error) {
@@ -1475,7 +1432,10 @@ export const verifySuperAdmin = async (req, res) => {
             return res.json({ success: false, message: "This page is restricted to Super Administrators only." });
         }
 
-        return res.json({ success: true });
+        return res.json({
+            success: true,
+            role: user.role
+        });
 
     } catch (error) {
         res.json({ success: false, message: "Something went wrong" });
@@ -1541,7 +1501,7 @@ export const getAllPapers = async (req, res) => {
         }
 
         const user = await Users.findById(req.user.id)
-            .select("accountType accountVerified role");
+            .select("role");
 
         if (!user) {
             return res.json({
@@ -1549,7 +1509,7 @@ export const getAllPapers = async (req, res) => {
                 message: "User not found."
             });
         }
-        if (user.role !== "superadmin" || user.accountType !== "premium" || user.accountVerified !== "verified") {
+        if (user.role !== "superadmin") {
             return res.json({ success: false, message: "Invalid Attempt, Only SA Can access." });
         } else {
             let papers = await Past_paper_model.find({});
@@ -1590,64 +1550,6 @@ export const getFilteredPapersForSADashboard = async (req, res) => {
 }
 
 // ===============================================
-// Paper approval to list on site
-// ===============================================
-export const publishThePaper = async (req, res) => {
-    try {
-        if (!req.user) {
-            return res.json({ success: false, message: "Invalid Attempt." });
-        }
-
-        if (req.user.role !== "superadmin") {
-            return res.json({ success: false, message: "Invalid Attempt, Only SA Can access." });
-        } else {
-            let id = req.body.paperId;
-            let paper = await Past_paper_model.findById(id);
-            if (!paper) {
-                return res.json({ success: false, message: "Paper doesn't exists." })
-            }
-            let user = await Users.findById(paper.contributor_id);
-            await sendEmail({ to: user.email, subject: "Paper Published Successfully", html: paperPublishedEmail(user.name, paper.subject) })
-            paper.status = "published";
-            await paper.save();
-            res.json({ success: true });
-        }
-    } catch (error) {
-        console.log("Err = ", error);
-        res.json({ success: false, message: "Something went wrong." })
-    }
-}
-
-// ===============================================
-// Paper Rejection along with reason.
-// ===============================================
-export const rejectThePaper = async (req, res) => {
-    try {
-        if (!req.user) {
-            return res.json({ success: false, message: "Invalid Attempt." });
-        }
-
-        if (req.user.role !== "superadmin") {
-            return res.json({ success: false, message: "Invalid Attempt, Only SA Can access." });
-        } else {
-            let id = req.body.paperId;
-            let paper = await Past_paper_model.findById(id);
-            if (!paper) {
-                return res.json({ success: false, message: "Paper doesn't exist." })
-            }
-            let contributer = await Users.findById(paper.contributor_id);
-            await sendEmail({ to: contributer.email, subject: "Paper Uploadation Rejected", html: paperRejectionTemp(contributer.name, paper.subject, req.body.reason) })
-            paper.status = "rejected";
-            await paper.save();
-            res.json({ success: true });
-        }
-    } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: "Something went wrong." })
-    }
-}
-
-// ===============================================
 // Paper Deletion
 // ===============================================
 export const delThePaper = async (req, res) => {
@@ -1662,9 +1564,9 @@ export const delThePaper = async (req, res) => {
             return res.json({ success: false, message: "Invalid Attempt, Only SA Can access." });
         } else {
             let id = req.body.paperId;
-            let paper = await Past_paper_model.findById(id).select("paper_public_id");
+            let paper = await Past_paper_model.findById(id).select("paper_public_id paper_public_ids");
             if (!paper) return res.json({ success: false, message: "Paper doesn't exist." });
-            await cloudinary.uploader.destroy(paper.paper_public_id);
+            await destroyPaperFiles(paper);
             await Past_paper_model.deleteOne({ _id: id });
             user.contributions = user.contributions.filter(
                 contribution => contribution !== id
@@ -1678,7 +1580,7 @@ export const delThePaper = async (req, res) => {
 }
 
 // ===============================================
-// Users Account Approval/Rejection
+// Users Account Verification Status
 // ===============================================
 export const changeUserStatus = async (req, res) => {
     try {
@@ -1694,11 +1596,8 @@ export const changeUserStatus = async (req, res) => {
             if (!user) {
                 return res.json({ success: false, message: "User doesn't exist." })
             }
-            if (req.body.newValue === "un-verified") {
-                await sendEmail({ to: user.email, subject: "Account Request Rejected", html: accountRequestRejectionEmail(user.name, user.role, user.accountType, req.body.reason) });
-            }
-            if (req.body.newValue === "verified") {
-                await sendEmail({ to: user.email, subject: "Account Request Approved", html: accountCreationSuccessEmail(user.name, user.role, user.accountType) });
+            if (!["verified", "un-verified"].includes(req.body.newValue)) {
+                return res.json({ success: false, message: "Invalid account status." });
             }
             user.accountVerified = req.body.newValue;
             await user.save();
@@ -1740,10 +1639,6 @@ export const delTheAccount = async (req, res) => {
                 success: false,
                 message: "User doesn't exist."
             });
-        }
-
-        if (user.paymentProofPublic_id) {
-            await cloudinary.uploader.destroy(user.paymentProofPublic_id);
         }
 
         await Users.findByIdAndDelete(userId);

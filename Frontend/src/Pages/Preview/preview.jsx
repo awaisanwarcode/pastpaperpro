@@ -1,15 +1,16 @@
-import { FiChevronLeft, FiMessageCircle, FiSend, FiX } from "react-icons/fi";
+import { FiArrowDownCircle, FiChevronLeft, FiFileText, FiMessageCircle, FiSend, FiX } from "react-icons/fi";
 import { FaRobot } from "react-icons/fa6";
 import "./preview.css";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { useNavigate, useParams } from "react-router-dom";
-import { getAIResponse, getPaper, verifyPremiumUserAccessToAI } from "../../ApiCalls/api_call";
+import { downloadThePaper, getAIResponse, getPaper, verifyUserAccessToAI } from "../../ApiCalls/api_call";
 import { Navbar } from "../../Components/Navbar/navbar";
 
 export const PreviewPaper = () => {
     const [chatOpen, setChatOpen] = useState(false);
-    const [paperImg, setPaperImg] = useState(null);
+    const [paperImgs, setPaperImgs] = useState([]);
+    const [fileType, setFileType] = useState("image");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [message, setMessage] = useState("");
@@ -21,7 +22,7 @@ export const PreviewPaper = () => {
 
     useEffect(() => {
         if (id) {
-            getPaper(id, setPaperImg, setLoading, navigate);
+            getPaper(id, setPaperImgs, setFileType, setLoading, navigate);
         }
     }, [id]);
 
@@ -80,18 +81,43 @@ export const PreviewPaper = () => {
         );
     }
 
-    if (paperImg) {
+    if (fileType === "pdf" || paperImgs.length > 0) {
         return (
             <>
                 <Navbar />
                 <section className={`previewPage ${chatOpen ? "chatActive" : ""}`}>
                     <section className="paperViewerSection">
                         <div className="paperViewer">
-                            <img
-                                src={paperImg}
-                                alt="Past Paper"
-                                className="paperImage"
-                            />
+                            {
+                                fileType === "pdf"
+                                    ?
+                                    <div className="pdfPaperCard">
+                                        <span className="paperFileBadge pdf">PDF</span>
+                                        <FiFileText className="pdfPaperIcon" />
+                                        <h2>This paper is available as a PDF</h2>
+                                        <p>PDF papers can't be previewed in the browser. Download the file to view it.</p>
+                                        <button
+                                            className="downloadPaperBtn"
+                                            onClick={() => downloadThePaper(id)}
+                                        >
+                                            <FiArrowDownCircle />
+                                            Download PDF
+                                        </button>
+                                    </div>
+                                    :
+                                    <div className="paperImagesStack">
+                                        {
+                                            paperImgs.map((img, index) => (
+                                                <img
+                                                    key={index}
+                                                    src={img}
+                                                    alt={`Past Paper ${index + 1}`}
+                                                    className="paperImage"
+                                                />
+                                            ))
+                                        }
+                                    </div>
+                            }
                         </div>
 
                         {/* AI Chat Panel */}
@@ -178,14 +204,10 @@ export const PreviewPaper = () => {
                             ?
                             <button
                                 className="floatingAIButton"
-                                title="✨ Premium Feature"
-                                onClick={() => verifyPremiumUserAccessToAI(setChatOpen)}
+                                title="AI Explainer"
+                                onClick={() => verifyUserAccessToAI(setChatOpen)}
                             >
                                 <FaRobot />
-
-                                <div className="premiumLock">
-                                    🔒
-                                </div>
 
                             </button>
                             :

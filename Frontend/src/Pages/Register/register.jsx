@@ -1,11 +1,10 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import "./register.css";
-import { FiCopy } from "react-icons/fi";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { Navbar } from "../../Components/Navbar/navbar";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { userRegisteration, verifyUserEmail } from "../../ApiCalls/api_call";
 import { appContext } from "../../Context/context";
-import { FaCheck } from "react-icons/fa";
 
 export const Register = () => {
   const navigate = useNavigate();
@@ -14,23 +13,22 @@ export const Register = () => {
     message: null,
     type: null
   });
-  let { isLoggedIn, setIsLoggedIn } = useContext(appContext);
+  let { setIsLoggedIn, setRole } = useContext(appContext);
+  let [showPassword, setShowPassword] = useState(false);
+  let [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  let [submitting, setSubmitting] = useState(false);
   let [formData, setFormdata] = useState({
     name: "",
     email: "",
     password: "",
     confirmPassword: "",
-    role: "",
-    accountType: "",
-    img: ""
+    role: ""
   });
-  let [showImg, setShowImg] = useState(null);
-  let [textCopied, setTextCopied] = useState(false);
 
   // ==================================
   // Socail login redirected params 
   // ==================================
-  let [searchParams, setSearchparams] = useSearchParams();
+  let [searchParams] = useSearchParams();
   let sLoginUsername = searchParams.get("name");
   let sLoginUseremail = searchParams.get("email");
 
@@ -51,16 +49,10 @@ export const Register = () => {
   // ==========================
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!formData.role || !formData.accountType) {
+    if (submitting) return;
+    if (!formData.role) {
       setMessage({
-        message: `Please select your ${(!formData.role) ? "role" : "account type"}.`,
-        type: "error"
-      });
-      return;
-    }
-    if (formData.accountType === "premium" && !showImg) {
-      setMessage({
-        message: "Please upload your payment screenshot for premium account.",
+        message: "Please select your role.",
         type: "error"
       });
       return;
@@ -71,17 +63,16 @@ export const Register = () => {
     regData.append("password", formData.password);
     regData.append("confirmPassword", formData.confirmPassword);
     regData.append("role", formData.role);
-    regData.append("accountType", formData.accountType);
-    if (formData.accountType === "premium") {
-      regData.append("img", showImg);
-    }
     if (otp) {
       regData.append("otp", otp);
     }
+    setSubmitting(true);
     if (!otp) {
-      userRegisteration(regData, setOtp, setMessage);
+      userRegisteration(regData, setOtp, setMessage)
+        .finally(() => setSubmitting(false));
     } else {
-      verifyUserEmail(regData, navigate, setMessage, setIsLoggedIn);
+      verifyUserEmail(regData, navigate, setMessage, setIsLoggedIn, setRole)
+        .finally(() => setSubmitting(false));
     }
   }
   return (
@@ -144,7 +135,7 @@ export const Register = () => {
                 value={formData.role}
                 name="role"
                 onChange={(e) => handleChange(e)}
-                readOnly={(otp) ? true : false}
+                disabled={(otp) ? true : false}
               >
                 <option value={null}>--Role--</option>
                 <option value={"student"}>Student</option>
@@ -152,83 +143,48 @@ export const Register = () => {
               </select>
             </div>
             <div className="input-group">
-              <label>Account Type</label>
-              <select
-                value={formData.accountType}
-                name="accountType"
-                onChange={(e) => handleChange(e)}
-                readOnly={(otp) ? true : false}
-              >
-                <option value={null}>--Account Type--</option>
-                <option value={"free"}>Free</option>
-                <option value={"premium"}>Premium</option>
-              </select>
-            </div>
-            {
-              (formData.accountType === "premium")
-                ?
-                <div className="input-group">
-                  <label>Payment Screen Shot</label>
-                  <div className="imageCont">
-                    <label className="paymentImgLabel" htmlFor="imgInp">
-                      {
-                        (showImg) ?
-                          <img src={URL.createObjectURL(showImg)} alt="Payment Screenshot" />
-                          :
-                          <>
-                            <span id="addImgCircle">+</span>
-                            <p className="premiumFee">
-                              Premium Plan Fee: <strong>Rs. 300 per year</strong>
-                            </p>
-                            <p className="uploadHint">
-                              Upload your payment screenshot to continue
-                            </p>
-                          </>
-                      }
-                    </label>
-                    <input id="imgInp" onChange={(e) => { setShowImg(e.target.files[0]) }} type="file" readOnly={(otp) ? true : false}></input>
-                  </div>
-                  <label>Account No.</label>
-                  <div className="paymentDetailsCont">
-                    <span>
-                      <h3>EasyPaisa <p onClick={async (e) => { await navigator.clipboard.writeText("03180551260"); setTextCopied(true); }} className="copyBtn"><FiCopy /></p></h3>
-                      <p className="accountNo"><b>Account No : </b> 03180551260</p>
-                      {
-                        (textCopied)
-                          ?
-                          <p className="copiedPara">Copied!</p>
-                          :
-                          <></>
-                      }
-                    </span>
-                  </div>
-                </div>
-                :
-                <></>
-            }
-            <div className="input-group">
               <label>Password</label>
-              <input
-                value={formData.password}
-                name="password"
-                onChange={(e) => handleChange(e)}
-                type="password"
-                placeholder="Create a password"
-                required
-                readOnly={(otp) ? true : false}
-              />
+              <div className="password-input">
+                <input
+                  value={formData.password}
+                  name="password"
+                  onChange={(e) => handleChange(e)}
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Create a password"
+                  required
+                  readOnly={(otp) ? true : false}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  title={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <FiEyeOff /> : <FiEye />}
+                </button>
+              </div>
             </div>
             <div className="input-group">
               <label>Confirm Password</label>
-              <input
-                value={formData.confirmPassword}
-                name="confirmPassword"
-                onChange={(e) => handleChange(e)}
-                type="password"
-                placeholder="Confirm your password"
-                required
-                readOnly={(otp) ? true : false}
-              />
+              <div className="password-input">
+                <input
+                  value={formData.confirmPassword}
+                  name="confirmPassword"
+                  onChange={(e) => handleChange(e)}
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Confirm your password"
+                  required
+                  readOnly={(otp) ? true : false}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  title={showConfirmPassword ? "Hide password" : "Show password"}
+                >
+                  {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
+                </button>
+              </div>
             </div>
             {
               (otp) ?
@@ -256,8 +212,9 @@ export const Register = () => {
             <button
               type="submit"
               className="register-btn"
+              disabled={submitting}
             >
-              {(!otp) ? "Verify Email" : "Create Account"}
+              {submitting ? "Please wait..." : ((!otp) ? "Verify Email" : "Create Account")}
             </button>
           </form>
           <p className="login-text">

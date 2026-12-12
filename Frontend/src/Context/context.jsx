@@ -5,13 +5,16 @@ export const appContext = createContext();
 
 export const AppContextProvider = ({ children }) => {
     let [isLoggedIn, setIsLoggedIn] = useState(false);
+    let [role, setRole] = useState(null);
     useEffect(() => {
-        isUserLoggedIn(setIsLoggedIn);
+        isUserLoggedIn(setIsLoggedIn, setRole);
     }, []);
 
     let data = {
         isLoggedIn,
-        setIsLoggedIn
+        setIsLoggedIn,
+        role,
+        setRole
     }
 
     return (
